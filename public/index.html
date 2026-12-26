@@ -1,101 +1,2156 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بنك الحظ العربية</title>
-<style>
-:root{--bg:#101827;--panel:#1b2940;--gold:#f6c85f;--muted:#a9b7ca}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#233958,#101827 65%);color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{padding:18px 16px;text-align:center;background:#0b1422;border-bottom:1px solid #33445e}h1{margin:0;color:var(--gold);font-size:27px}header p{margin:7px 0 0;color:var(--muted)}
-main{max-width:1100px;margin:20px auto;padding:0 14px}.panel{background:var(--panel);border:1px solid #344761;border-radius:18px;padding:16px;margin-bottom:15px;box-shadow:0 10px 28px #0003}
-h2{font-size:19px;margin:0 0 13px;color:var(--gold)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-label{display:block;color:#dbe5f2;font-size:13px;margin-bottom:5px}input,select,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #50627b;background:#101c2e;color:white;width:100%}
-button{background:var(--gold);color:#172033;border:0;font-weight:bold;cursor:pointer}button.secondary{background:#334966;color:white}button:disabled{opacity:.4;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:120px}
-#game{display:none}.topline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-#board{display:grid;grid-template-columns:repeat(8,minmax(65px,1fr));gap:5px;margin-top:12px}
-.cell{background:#e9e2ce;color:#172033;border-radius:8px;min-height:75px;padding:6px 3px;text-align:center;font-size:11px;position:relative;border-bottom:7px solid #aaa}
-.cell .price{font-weight:bold;margin-top:5px}.cell .tokens{font-size:17px;margin-top:4px}
-.cell.owned{background:#d6e6d9}.cell.special{background:#f7d98c}
-.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
-.player{background:#101c2e;border-radius:12px;padding:10px;border-right:6px solid var(--c)}.player b{display:block}.muted{color:var(--muted);font-size:12px}
-#log{max-height:190px;overflow:auto;line-height:1.8;font-size:13px;color:#dce7f5}
-#notice{color:#ffe39b;font-weight:bold;margin-top:10px}
-.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:15px}.modal>div{max-width:480px;width:100%;background:var(--panel);padding:20px;border-radius:18px}
-@media(max-width:600px){#board{grid-template-columns:repeat(4,minmax(0,1fr))}.cell{min-height:68px}h1{font-size:23px}}
-</style></head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بنك الحظ المصري | الإصدار الملكي</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- لتفعيل الربط المباشر مع سيرفر Node.js / Socket.IO الخاص بك، أزل التعليق من السطر التالي -->
+    <!-- <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script> -->
+
+    <style>
+        :root {
+            --royal-emerald: #043927;
+            --emerald-mid: #0a5c41;
+            --midnight-navy: #071326;
+            --navy-panel: #0e1f3a;
+            --antique-gold: #d4af37;
+            --bright-gold: #f5d061;
+            --ivory: #fdfaf2;
+            --ink: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+            background-color: var(--midnight-navy);
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(10, 92, 65, 0.58) 0%, rgba(7, 19, 38, 0.96) 65%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='0.6' stroke-opacity='0.14'%3E%3Cpath d='M30 0 L38 22 L60 30 L38 38 L30 60 L22 38 L0 30 L22 22 Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* =========================================================
+           BATTERY SAVER MODE (وضع توفير البطارية للأجهزة الضعيفة)
+           ========================================================= */
+        body.battery-saver {
+            background-image: linear-gradient(180deg, #06281c 0%, #071326 100%) !important;
+        }
+        body.battery-saver .glass-panel,
+        body.battery-saver .arabesque-card,
+        body.battery-saver .notif-toast,
+        body.battery-saver #chat-drawer {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+        }
+        body.battery-saver .board-frame {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+        }
+        body.battery-saver .car-headlights,
+        body.battery-saver .nile-glow,
+        body.battery-saver .animate-pulse {
+            animation: none !important;
+            opacity: 0.12 !important;
+        }
+        body.battery-saver .btn-gold {
+            box-shadow: none !important;
+        }
+
+        /* Strict Screen Separation */
+        #main-menu {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #game-screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+        }
+
+        /* Glass & Royal Panels */
+        .glass-panel {
+            background: rgba(14, 31, 58, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .arabesque-card {
+            background: linear-gradient(160deg, rgba(10, 44, 34, 0.97) 0%, rgba(7, 19, 38, 0.98) 100%);
+            border: 2px solid var(--antique-gold);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(212, 175, 55, 0.12);
+        }
+
+        .arabesque-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--bright-gold), transparent);
+        }
+
+        /* Gold Royal Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #f5d061 0%, #d4af37 60%, #b4881d 100%);
+            color: #071326;
+            font-weight: 900;
+            border: 1px solid #fef08a;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-gold:hover:not(:disabled) { transform: translateY(-1px); }
+        .btn-gold:active:not(:disabled) { transform: scale(0.96); }
+        .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Board Frame */
+        .board-frame {
+            background: linear-gradient(135deg, #0b3a2b, #071326);
+            border: 3px solid var(--antique-gold);
+            box-shadow: 0 0 28px rgba(212, 175, 55, 0.32), inset 0 2px 0 rgba(254, 240, 138, 0.45), inset 0 0 16px rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            position: relative;
+        }
+
+        /* 9x9 Grid for 32 crisp perimeter tiles */
+        .monopoly-grid {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            grid-template-rows: repeat(9, minmax(0, 1fr));
+            gap: 2px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            background: rgba(212, 175, 55, 0.28);
+            padding: 3px;
+            border-radius: 12px;
+        }
+
+        .tile {
+            background: var(--ivory);
+            color: var(--ink);
+            border-radius: 5px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            text-align: center;
+            user-select: none;
+            cursor: pointer;
+            border: 1px solid rgba(15, 23, 42, 0.25);
+        }
+
+        .tile.corner {
+            background: linear-gradient(145deg, #fff8e6, #efe0b9);
+            border: 1.5px solid #b58d24;
+        }
+
+        .tile-color-bar {
+            width: 100%;
+            height: 20%;
+            min-height: 6px;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .tile-name {
+            font-size: clamp(6px, 1.55vw, 10px);
+            font-weight: 900;
+            line-height: 1.05;
+            padding: 0 1px;
+            color: #0b192c;
+            word-break: break-word;
+        }
+
+        .tile-icon {
+            width: clamp(16px, 4.2vw, 26px);
+            height: clamp(16px, 4.2vw, 26px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .tile-icon svg { width: 100%; height: 100%; display: block; }
+
+        .tile-price {
+            font-size: clamp(5.5px, 1.35vw, 9px);
+            font-weight: 900;
+            color: #0f172a;
+            background: rgba(212, 175, 55, 0.24);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            width: 100%;
+            padding: 0.5px 0;
+        }
+
+        /* Enhanced Ownership Visuals */
+        .tile.owned-tile {
+            box-shadow: inset 0 0 0 2px var(--owner-color, #d4af37);
+            background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory) 55%, color-mix(in srgb, var(--owner-color, #d4af37) 24%, #ffffff) 100%);
+        }
+        .owner-ribbon {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 22%;
+            background: var(--owner-color, #d4af37);
+            color: #ffffff;
+            font-size: clamp(5px, 1.2vw, 7.5px);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 16;
+            letter-spacing: -0.2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+        }
+        .owner-avatar-badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: clamp(13px, 3vw, 18px);
+            height: clamp(13px, 3vw, 18px);
+            border-radius: 50%;
+            border: 1.5px solid #fff;
+            background: #0e1f3a;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+            z-index: 18;
+        }
+        .owner-avatar-badge svg { width: 100%; height: 100%; display: block; }
+
+        .house-indicators {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            display: flex;
+            align-items: center;
+            gap: 1px;
+            z-index: 17;
+            background: rgba(7, 19, 38, 0.75);
+            border-radius: 4px;
+            padding: 1px 2px;
+        }
+        .house-indicators svg {
+            width: clamp(6px, 1.4vw, 9px);
+            height: clamp(6px, 1.4vw, 9px);
+            display: block;
+        }
+
+        /* In-Game Chat Drawer */
+        #chat-drawer {
+            position: fixed;
+            bottom: 70px;
+            right: 10px;
+            width: min(92vw, 310px);
+            max-height: 55vh;
+            z-index: 95;
+            display: none;
+            flex-direction: column;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        #chat-drawer.open { display: flex; }
+        .chat-bubble {
+            max-width: 86%;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 700;
+            word-break: break-word;
+        }
+        .chat-bubble.me {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #fff;
+            border-bottom-right-radius: 3px;
+        }
+        .chat-bubble.other {
+            align-self: flex-end;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fef3c7;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-bottom-left-radius: 3px;
+        }
+
+        /* Center Arena inside the 9x9 grid */
+        .center-arena {
+            grid-column: 2 / 9;
+            grid-row: 2 / 9;
+            background: radial-gradient(circle at center, #0d4a36 0%, #071929 88%);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+        }
+
+        .nile-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23d4af37' stroke-width='0.8'/%3E%3C/svg%3E");
+        }
+
+        /* Realistic CSS 3D Dice */
+        .dice-stage {
+            perspective: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(10px, 3vw, 18px);
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .dice-size {
+            --d: clamp(36px, 8.5vw, 50px);
+            --half: calc(var(--d) / 2);
+            width: var(--d);
+            height: var(--d);
+            position: relative;
+        }
+
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+
+        .dice-face {
+            position: absolute;
+            width: var(--d);
+            height: var(--d);
+            background: linear-gradient(145deg, #ffffff 0%, #f1ead6 100%);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.12);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 15%;
+            gap: 2px;
+            align-items: center;
+            justify-items: center;
+            backface-visibility: hidden;
+        }
+
+        .dice-pip {
+            width: 78%;
+            height: 78%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #334155, #090d16);
+        }
+        .dice-face[data-val="1"] .dice-pip {
+            background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+            width: 92%;
+            height: 92%;
+        }
+
+        .face-1 { transform: rotateY(0deg) translateZ(var(--half)); }
+        .face-6 { transform: rotateY(180deg) translateZ(var(--half)); }
+        .face-2 { transform: rotateY(90deg) translateZ(var(--half)); }
+        .face-5 { transform: rotateY(-90deg) translateZ(var(--half)); }
+        .face-3 { transform: rotateX(90deg) translateZ(var(--half)); }
+        .face-4 { transform: rotateX(-90deg) translateZ(var(--half)); }
+
+        .dice-bounce { animation: diceLandBounce 0.3s ease-out; }
+        @keyframes diceLandBounce {
+            0% { transform: scale(1.12); }
+            45% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+
+        /* Ultra-Smooth GPU-Accelerated Car Tokens */
+        #tokens-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            contain: layout style;
+        }
+
+        .car-token {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: clamp(24px, 5.4vw, 34px);
+            height: clamp(24px, 5.4vw, 34px);
+            transform: translate3d(0, 0, 0) rotate(0deg);
+            will-change: transform;
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .car-headlights { opacity: 0; transition: opacity 0.15s ease; }
+        .car-token.car-moving .car-headlights { opacity: 0.85; }
+
+        /* Ornate Money Cards */
+        .money-card {
+            background: linear-gradient(155deg, rgba(10, 44, 34, 0.94), rgba(7, 19, 38, 0.96));
+            border: 1.5px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+        .money-pill {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(245, 208, 97, 0.45);
+        }
+        .active-player-card {
+            border-color: var(--bright-gold) !important;
+            box-shadow: 0 0 12px rgba(245, 208, 97, 0.5) !important;
+        }
+
+        /* Compact Sleek Top Pill Notifications */
+        #live-notifications {
+            position: fixed;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 120;
+            width: auto;
+            max-width: min(88vw, 340px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            pointer-events: none;
+        }
+
+        .notif-toast {
+            background: rgba(7, 19, 38, 0.93);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(212, 175, 55, 0.75);
+            color: #f8fafc;
+            border-radius: 9999px;
+            padding: 3px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            animation: toastSlideIn 0.2s ease-out forwards;
+        }
+        .notif-toast.fade-out { animation: toastSlideOut 0.22s ease-in forwards; }
+
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateY(-10px) scale(0.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastSlideOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px) scale(0.94); }
+        }
+
+        .deck-card {
+            border-radius: 10px;
+            padding: 5px 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: clamp(9px, 1.9vw, 12px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+        }
+
+        .turn-banner {
+            background: linear-gradient(90deg, #065f46, #059669, #065f46);
+            border: 1.5px solid #6ee7b7;
+            color: #fff;
+        }
+
+        .floating-emoji {
+            position: fixed;
+            font-size: 2.2rem;
+            pointer-events: none;
+            z-index: 110;
+            animation: floatUp 1.5s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.7); }
+            25% { transform: translateY(-18px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-95px) scale(0.9); }
+        }
+    </style>
+</head>
 <body>
-<header><h1>🎲 بنك الحظ العربية</h1><p>كوّن ثروتك… وامتلك المدن!</p></header>
-<main>
-<section class="panel" id="lobby">
-<h2>ابدأ مغامرتك</h2>
-<div class="grid">
-<div><label>اسمك</label><input id="name" maxlength="18" value="اللاعب"></div>
-<div><label>رأس المال لكل لاعب</label><select id="money"><option value="3000">٣٬٠٠٠ جنيه</option><option value="5000" selected>٥٬٠٠٠ جنيه</option><option value="10000">١٠٬٠٠٠ جنيه</option><option value="20000">٢٠٬٠٠٠ جنيه</option></select></div>
-<div><label>عدد اللاعبين الأقصى</label><select id="max"><option>2</option><option>3</option><option selected>4</option></select></div>
-<div><label>مكافأة المرور بالبداية</label><select id="pass"><option value="200">٢٠٠ جنيه</option><option value="500" selected>٥٠٠ جنيه</option><option value="1000">١٬٠٠٠ جنيه</option></select></div>
-</div>
-<div class="actions"><button id="create">إنشاء غرفة جديدة</button><button class="secondary" id="showJoin">الانضمام إلى غرفة</button></div>
-<div id="joinBox" style="display:none;margin-top:12px"><label>كود الغرفة</label><input id="roomCode" placeholder="مثال: A7K2P" style="text-transform:uppercase"><button id="join" style="margin-top:8px">دخول الغرفة</button></div>
-<div id="roomInfo" style="display:none;margin-top:14px;padding:12px;background:#101c2e;border-radius:12px">
-<div>كود الغرفة: <b id="code" style="color:var(--gold);font-size:22px"></b></div><div class="muted">شارك الكود مع أصدقائك ليدخلوا من أجهزتهم.</div>
-<div class="actions"><button class="secondary" id="copy">نسخ كود الغرفة</button><button class="secondary" id="addBot">إضافة بوت</button><button id="start">ابدأ المباراة</button></div>
-</div><div id="lobbyMsg" class="muted" style="margin-top:10px"></div>
-</section>
-<section id="game">
-<div class="panel">
-<div class="topline"><div><b id="roomLabel"></b><div class="muted" id="turnLabel"></div></div>
-<div class="actions" style="margin:0"><button class="secondary" id="settingsBtn">⚙️ إعدادات</button><button class="secondary" id="soundBtn">🔊 الصوت: يعمل</button></div></div>
-<div id="players" class="players"></div><div id="board"></div>
-<div id="notice"></div>
-<div class="actions"><button id="roll">🎲 ارْمِ النرد</button><button class="secondary" id="buy" style="display:none">شراء العقار</button><button class="secondary" id="skip" style="display:none">تجاوز الشراء</button></div>
-</div>
-<div class="panel"><h2>📜 أحداث المباراة</h2><div id="log"></div></div>
-</section>
-</main>
-<div class="modal" id="settingsModal"><div><h2>⚙️ إعداداتك</h2>
-<div class="grid">
-<div><label>الموسيقى</label><select id="music"><option>إيقاف</option><option selected>تشغيل</option></select></div>
-<div><label>المؤثرات الصوتية</label><select id="effects"><option>إيقاف</option><option selected>تشغيل</option></select></div>
-<div><label>جودة الرسومات</label><select id="quality"><option>منخفضة</option><option selected>متوسطة</option><option>عالية</option></select></div>
-<div><label>سرعة الحركة</label><select id="speed"><option>بطيئة</option><option selected>عادية</option><option>سريعة</option></select></div>
-</div><p class="muted">هذه إعدادات شخصية على جهازك. إعدادات قواعد المباراة يحددها منشئ الغرفة قبل البداية.</p>
-<div class="actions"><button id="closeSettings">حفظ وإغلاق</button></div></div></div>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-const socket=io();let room="",myId="",state=null,sound=true;
-const $=id=>document.getElementById(id);
-function settings(){return {startMoney:+$("money").value,maxPlayers:+$("max").value,passMoney:+$("pass").value};}
-function call(event,data){return new Promise(resolve=>socket.emit(event,data,resolve));}
-$("showJoin").onclick=()=>$("joinBox").style.display="block";
-$("create").onclick=async()=>{const r=await call("create",{name:$("name").value,settings:settings()});if(r.error)return msg(r.error);room=r.code;myId=r.id;showRoom();};
-$("join").onclick=async()=>{const r=await call("join",{code:$("roomCode").value.trim(),name:$("name").value});if(r.error)return msg(r.error);room=r.code;myId=r.id;showRoom();};
-function showRoom(){$("roomInfo").style.display="block";$("code").textContent=room;$("roomLabel").textContent="الغرفة: "+room;msg("تم دخول الغرفة بنجاح.");}
-function msg(t){$("lobbyMsg").textContent=t;}
-$("copy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>msg("تم نسخ الكود."));
-$("addBot").onclick=async()=>{const r=await call("bot",{code:room});if(r?.error)msg(r.error);};
-$("start").onclick=async()=>{const r=await call("start",{code:room});if(r?.error)msg(r.error);};
-$("roll").onclick=()=>socket.emit("roll",{code:room});
-$("buy").onclick=()=>socket.emit("buy",{code:room});
-$("skip").onclick=()=>socket.emit("passBuy",{code:room});
-$("settingsBtn").onclick=()=>$("settingsModal").style.display="flex";
-$("closeSettings").onclick=()=>$("settingsModal").style.display="none";
-$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 الصوت: يعمل":"🔇 الصوت: متوقف";};
-socket.on("state",s=>{state=s;if(s.started){$("lobby").style.display="none";$("game").style.display="block";render();}});
-function render(){
- const current=state.players[state.turn];$("turnLabel").textContent="الدور الحالي: "+(current?.name||"—")+" | الجولة "+state.round;
- $("players").innerHTML=state.players.map(p=>`<div class="player" style="--c:${p.color}"><b>${p.name}${p.id===myId?" (أنت)":""}</b><span>${p.money.toLocaleString("ar-EG")} جنيه</span><div class="muted">${p.bankrupt?"مفلس":p.bot?"لاعب آلي":""}</div></div>`).join("");
- const cells=state.players.reduce((a,p)=>(a[p.pos]??=[]).push(p,a),{});
- const board=$("board");board.innerHTML="";
- const order=[0,1,2,3,4,5,6,7,15,14,13,12,11,10,9,8,16,17,18,19,20,21,22,23,31,30,29,28,27,26,25,24];
- order.forEach(i=>{const c=["البداية","property","chance","property","tax","station","property","chance","property","jail","property","chance","property","station","property","tax","property","chance","property","jail","property","chance","property","station","property","tax","property","chance","property","rest","property","property"][i];
- const owner=state.owners[i],p=state.players.find(x=>x.id===owner);const price=[0,600,0,700,200,500,800,0,900,0,1000,0,1100,500,1200,300,1400,0,1500,0,1600,0,1700,500,1800,400,1900,0,2100,0,2400,2600][i];
- const div=document.createElement("div");div.className="cell "+(owner?"owned":"")+(i%8===0?" special":"");
- div.style.borderBottomColor=p?.color||"#aaa";div.innerHTML=`<b>${["البداية","القاهرة","صندوق الحظ","الإسكندرية","ضريبة","محطة مصر","الجيزة","فرصة ذهبية","الأقصر","زيارة السجن","أسوان","صندوق الحظ","السويس","محطة القطار","الإسماعيلية","ضريبة","شرم الشيخ","فرصة ذهبية","الغردقة","السجن","طنطا","صندوق الحظ","المنصورة","محطة الميناء","بورسعيد","ضريبة","دمياط","فرصة ذهبية","العلمين","استراحة","مكة المكرمة","المدينة المنورة"][i]}</b><div class="price">${price?price.toLocaleString("ar-EG")+" ج.م":""}</div><div class="tokens">${state.players.filter(x=>x.pos===i).map(x=>"🚗").join("")}</div>${p?`<small>${p.name}</small>`:""}`;board.appendChild(div);});
- const me=state.players.find(p=>p.id===myId),isTurn=current?.id===myId;
- $("roll").disabled=!isTurn||!state.started||state.finished||me?.bankrupt;
- const canBuy=me?.pending!=null&&isTurn;$("buy").style.display=canBuy?"block":"none";$("skip").style.display=canBuy?"block":"none";
- $("notice").textContent=canBuy?"يمكنك شراء العقار الذي وصلت إليه.":state.finished?"انتهت المباراة!":"";
- $("log").innerHTML=state.log.map(x=>"• "+x).join("<br>");
-}
-</script></body></html>
+
+    <!-- Compact Top Notifications -->
+    <div id="live-notifications"></div>
+
+    <!-- =========================================================
+         1. STRICTLY SEPARATED MAIN MENU (Default Visible Screen)
+         ========================================================= -->
+    <section id="main-menu">
+        <!-- Decorative Top Crescent & Music Button -->
+        <div class="w-full max-w-md flex items-center justify-between mb-3 px-1 z-10">
+            <div class="inline-flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/45 rounded-full px-3 py-1 text-[11px] font-black text-amber-300">
+                <span>✦</span><span>النسخة الملكية</span><span>✦</span>
+            </div>
+            <button type="button" onclick="toggleBgMusic()" id="menu-music-btn" class="glass-panel rounded-full px-3 py-1 text-xs font-bold text-amber-200 hover:bg-white/10 flex items-center gap-1.5">
+                <span id="menu-music-icon">🎵</span>
+                <span id="menu-music-text">موسيقى</span>
+            </button>
+        </div>
+
+        <!-- Arabesque Lobby Card -->
+        <div class="arabesque-card w-full max-w-md rounded-3xl p-5 sm:p-6 relative overflow-hidden z-10">
+            <!-- Golden Crescent Accent -->
+            <svg viewBox="0 0 80 40" class="absolute top-3 left-3 w-16 h-8 opacity-40 pointer-events-none">
+                <path d="M22 6a14 14 0 1 0 12 21 11 11 0 1 1-12-21z" fill="#f5d061"/>
+                <circle cx="48" cy="12" r="2" fill="#fde68a"/>
+                <circle cx="62" cy="20" r="1.5" fill="#fde68a"/>
+            </svg>
+
+            <div class="text-center mb-4 relative z-10">
+                <div class="text-3xl mb-1">🇪🇬 🕌 🌴</div>
+                <h1 class="text-2xl sm:text-3xl font-black text-amber-300">بنك الحظ المصري</h1>
+                <p class="text-[11px] text-emerald-100/85 mt-1">اختر سيارتك وخصص إعداداتك قبل بدء اللعب</p>
+                <div class="arabesque-divider mt-3"></div>
+            </div>
+
+            <div class="space-y-3 mb-5 relative z-10">
+                <div>
+                    <label class="block text-xs font-bold text-amber-200 mb-1">اسم اللاعب:</label>
+                    <input id="input-player-name" type="text" value="البطل المصري" maxlength="16"
+                           class="w-full rounded-xl bg-black/45 border border-amber-400/40 px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-amber-200 mb-1">اختر سيارتك:</label>
+                    <div id="car-selector" class="grid grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 relative z-10">
+                <button type="button" onclick="startBotGame()" class="btn-gold w-full rounded-2xl py-3 text-sm sm:text-base flex items-center justify-center gap-2">
+                    <span>🎮</span>
+                    <span>ابدأ اللعب (ضد البوت)</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openSettingsModal()" class="bg-white/10 hover:bg-white/15 border border-amber-400/40 text-amber-200 font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition">
+                        <span>⚙️</span>
+                        <span>تخصيص الإعدادات</span>
+                    </button>
+                    <button type="button" onclick="openOnlineModal()" class="bg-emerald-800 hover:bg-emerald-700 border border-amber-400/50 text-white font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition">
+                        <span>🌐</span>
+                        <span>لعب أونلاين</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Arab Oasis Footer: Palm Trees, Olive Trees & Desert Dunes -->
+            <div class="mt-5 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 pointer-events-none">
+                <svg viewBox="0 0 400 78" class="w-full h-auto block" preserveAspectRatio="xMidYMax slice">
+                    <path d="M0 58 Q95 36 190 56 T400 50 L400 78 L0 78 Z" fill="#0d523c" opacity="0.72"/>
+                    <path d="M0 64 Q120 46 250 62 T400 58 L400 78 L0 78 Z" fill="#b4881d" opacity="0.35"/>
+                    <!-- Left Palm Tree -->
+                    <g transform="translate(24, 8)">
+                        <path d="M22 62 Q20 38 25 22" stroke="#7c4a21" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <path d="M25 22 Q10 10 2 22 Q12 18 25 22 Z" fill="#16a34a"/>
+                        <path d="M25 22 Q8 22 4 36 Q15 28 25 22 Z" fill="#15803d"/>
+                        <path d="M25 22 Q24 4 40 12 Q30 16 25 22 Z" fill="#22c55e"/>
+                        <path d="M25 22 Q42 18 48 32 Q36 27 25 22 Z" fill="#16a34a"/>
+                        <circle cx="23" cy="24" r="2.2" fill="#d97706"/>
+                        <circle cx="27" cy="25" r="2.2" fill="#b45309"/>
+                    </g>
+                    <!-- Left Olive Tree -->
+                    <g transform="translate(86, 37)">
+                        <rect x="8" y="18" width="4" height="12" rx="1" fill="#6b4423"/>
+                        <circle cx="10" cy="14" r="10" fill="#15803d"/>
+                        <circle cx="5" cy="17" r="6" fill="#16a34a"/>
+                        <circle cx="15" cy="16" r="6" fill="#22c55e"/>
+                    </g>
+                    <!-- Right Olive Tree -->
+                    <g transform="translate(285, 39)">
+                        <rect x="8" y="16" width="4" height="12" rx="1" fill="#6b4423"/>
+                        <circle cx="10" cy="13" r="9" fill="#15803d"/>
+                        <circle cx="15" cy="16" r="6" fill="#22c55e"/>
+                    </g>
+                    <!-- Right Palm Tree -->
+                    <g transform="translate(324, 4)">
+                        <path d="M26 68 Q30 40 23 20" stroke="#7c4a21" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                        <path d="M23 20 Q40 8 48 22 Q36 18 23 20 Z" fill="#16a34a"/>
+                        <path d="M23 20 Q42 22 46 38 Q34 28 23 20 Z" fill="#15803d"/>
+                        <path d="M23 20 Q20 2 6 12 Q16 15 23 20 Z" fill="#22c55e"/>
+                        <path d="M23 20 Q6 18 0 32 Q12 27 23 20 Z" fill="#16a34a"/>
+                        <circle cx="21" cy="22" r="2.2" fill="#d97706"/>
+                        <circle cx="25" cy="23" r="2.2" fill="#b45309"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         2. ISOLATED GAME SCREEN (Hidden until Start is clicked)
+         ========================================================= -->
+    <main id="game-screen">
+        <!-- Top Players HUD Bar -->
+        <div id="top-players-bar" class="w-full max-w-[600px] flex items-center justify-center gap-2 mb-2 min-h-[46px]"></div>
+
+        <!-- Game Board -->
+        <div class="w-full max-w-[600px] board-frame p-1.5 sm:p-2">
+            <div id="board-grid" class="monopoly-grid">
+                <!-- Center Arena -->
+                <div class="center-arena">
+                    <div class="nile-glow"></div>
+
+                    <div class="w-full flex items-center justify-between z-10 px-1 gap-1">
+                        <div class="glass-panel rounded-full px-2 py-0.5 text-[10px] font-extrabold flex items-center gap-1 text-emerald-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="mode-label">ضد البوت</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="toggleBgMusic()" id="quick-music-btn" title="الموسيقى" class="glass-panel rounded-full px-2 py-0.5 text-[10px] text-amber-200">🎵</button>
+                            <button type="button" onclick="toggleBatterySaver()" id="quick-battery-btn" title="توفير البطارية" class="glass-panel rounded-full px-2 py-0.5 text-[10px] text-amber-200">🔋</button>
+                            <button type="button" onclick="returnToMainMenu()" title="القائمة الرئيسية" class="glass-panel rounded-full px-2 py-0.5 text-[10px] font-bold text-amber-200">🏠</button>
+                            <div class="bg-[#fdfaf2] text-[#071326] rounded-xl px-2 py-0.5 border border-amber-500/60 text-center">
+                                <div class="text-[7px] font-bold leading-none text-emerald-900">الجولة</div>
+                                <div id="round-counter" class="text-[11px] font-black leading-tight">1/50</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full flex items-center justify-around z-10 gap-1 my-auto">
+                        <div onclick="pushNotification('بطاقات المحكمة: اسحبها عند مربع محكمة', 'info', '🏛️')" class="deck-card bg-gradient-to-br from-emerald-700 to-emerald-900 border-2 border-emerald-300/80 -rotate-6 text-white w-12 h-16 sm:w-16 sm:h-20">
+                            <span class="text-base sm:text-2xl">🏛️</span>
+                            <span class="mt-0.5">محكمة</span>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="dice-stage" onclick="handleRollClick()" title="اضغط لرمي النرد">
+                                <div class="dice-size" id="dice-wrap-1"><div class="dice-cube" id="dice-1"></div></div>
+                                <div class="dice-size" id="dice-wrap-2"><div class="dice-cube" id="dice-2"></div></div>
+                            </div>
+                            <div id="turn-banner" class="turn-banner px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold whitespace-nowrap shadow">
+                                دورك الآن!
+                            </div>
+                        </div>
+
+                        <div onclick="pushNotification('بطاقات الحظ: مفاجآت وجوائز مصرية', 'info', '❓')" class="deck-card bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-yellow-100 rotate-6 text-[#071326] w-12 h-16 sm:w-16 sm:h-20">
+                            <span class="text-base sm:text-2xl">❓</span>
+                            <span class="mt-0.5">حظ</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full flex items-end justify-between z-10 px-1 gap-2">
+                        <div class="glass-panel rounded-xl px-2 py-1 flex items-center gap-1.5">
+                            <span class="text-lg sm:text-2xl">☕</span>
+                            <div class="leading-tight">
+                                <div class="text-[8px] text-amber-200 font-bold">صندوق القهوة</div>
+                                <div id="coffee-pot-value" class="text-xs font-black text-amber-400">0</div>
+                            </div>
+                        </div>
+                        <button type="button" id="roll-btn" onclick="handleRollClick()" class="btn-gold rounded-xl px-3.5 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🎲</span>
+                            <span>ارمي الزهر</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 60 FPS Car Tokens Layer -->
+                <div id="tokens-layer"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls Bar -->
+        <div class="w-full max-w-[600px] mt-2 flex items-center justify-between gap-1.5">
+            <button type="button" onclick="openTauntsModal()" class="glass-panel rounded-2xl px-2.5 py-2 flex flex-col items-center min-w-[48px]">
+                <span class="text-base leading-none">😄</span>
+                <span class="text-[9px] font-bold mt-1 text-amber-100">تعابير</span>
+            </button>
+
+            <button type="button" onclick="toggleChatDrawer()" id="chat-toggle-btn" class="relative glass-panel hover:border-amber-400 rounded-2xl px-2.5 py-2 flex flex-col items-center min-w-[48px]">
+                <span class="text-base leading-none">💬</span>
+                <span class="text-[9px] font-bold mt-1 text-amber-100">الشات</span>
+                <span id="chat-unread-badge" class="hidden absolute -top-1 -left-1 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
+            </button>
+
+            <button type="button" onclick="openPropertiesModal()" class="glass-panel hover:border-amber-400 rounded-2xl px-2.5 py-2.5 flex-1 flex items-center justify-center gap-1.5 font-black text-xs text-white">
+                <span>🏠</span>
+                <span>أملاكي (<span id="my-props-count">0</span>)</span>
+            </button>
+
+            <div class="money-card rounded-2xl px-2 py-1.5 flex items-center gap-1.5 border-2 border-amber-400/70">
+                <div id="local-avatar-preview" class="w-8 h-8 rounded-full overflow-hidden border border-amber-300/80 bg-emerald-950 flex-shrink-0"></div>
+                <div class="leading-tight">
+                    <div id="local-player-name" class="text-[10px] font-extrabold truncate max-w-[60px] text-amber-100">البطل</div>
+                    <div class="money-pill rounded-full px-1.5 py-0.5 flex items-center gap-1 mt-0.5">
+                        <svg viewBox="0 0 20 20" class="w-3 h-3 flex-shrink-0"><circle cx="10" cy="10" r="8.5" fill="#f5d061" stroke="#b4881d" stroke-width="1.5"/><text x="10" y="13.5" text-anchor="middle" font-size="9" font-weight="900" fill="#071326">£</text></svg>
+                        <span id="local-player-money" class="text-[11px] font-black text-emerald-300">15,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="openSettingsModal()" class="glass-panel rounded-2xl px-2.5 py-2 flex flex-col items-center min-w-[48px]">
+                <span class="text-base leading-none">⚙️</span>
+                <span class="text-[9px] font-bold mt-1 text-amber-100">إعدادات</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- In-Game Collapsible Chat Drawer -->
+    <aside id="chat-drawer" class="arabesque-card">
+        <div class="flex items-center justify-between px-3 py-2 border-b border-amber-400/25 bg-black/30">
+            <div class="flex items-center gap-1.5 text-xs font-black text-amber-300">
+                <span>💬</span>
+                <span>شات الجيم</span>
+            </div>
+            <button type="button" onclick="toggleChatDrawer()" class="text-gray-300 hover:text-white text-sm font-black px-1.5">✕</button>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-2.5 space-y-2 flex flex-col min-h-[150px] max-h-[230px]"></div>
+        <div class="px-2 py-1.5 border-t border-amber-400/20 flex gap-1 overflow-x-auto bg-black/20">
+            <button type="button" onclick="sendQuickChat('مبروك! 🎉')" class="whitespace-nowrap bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-100 px-2 py-1 rounded-full">مبروك! 🎉</button>
+            <button type="button" onclick="sendQuickChat('يا ساتر! 😂')" class="whitespace-nowrap bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-100 px-2 py-1 rounded-full">يا ساتر! 😂</button>
+            <button type="button" onclick="sendQuickChat('هدفعلك بس المرة الجاية')" class="whitespace-nowrap bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-100 px-2 py-1 rounded-full">هدفعلك المرة الجاية</button>
+            <button type="button" onclick="sendQuickChat('عايز أشتري منك!')" class="whitespace-nowrap bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-100 px-2 py-1 rounded-full">عايز أشتري منك!</button>
+        </div>
+        <form onsubmit="handleChatSubmit(event)" class="p-2 border-t border-amber-400/25 flex gap-1.5 bg-black/35">
+            <input id="chat-input" type="text" maxlength="80" placeholder="اكتب رسالتك..."
+                   class="flex-1 rounded-xl bg-black/50 border border-amber-400/35 px-2.5 py-1.5 text-[11px] font-bold text-white focus:outline-none focus:border-amber-300">
+            <button type="submit" class="btn-gold rounded-xl px-3 py-1.5 text-[11px]">إرسال</button>
+        </form>
+    </aside>
+
+    <!-- =========================================================
+         MODALS
+         ========================================================= -->
+
+    <!-- Online Room Modal (Node.js / Socket.IO Ready) -->
+    <div id="online-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-3">
+        <div class="arabesque-card w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+                <h2 class="text-lg font-black text-amber-300">🌐 لعب أونلاين (Node.js)</h2>
+                <button type="button" onclick="closeModal('online-modal')" class="text-gray-300 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+            <p class="text-[11px] text-emerald-100/85">متوافق مع Socket.IO عبر <code class="text-amber-300">SocketBridge</code> داخل الكود.</p>
+            <div class="flex gap-2">
+                <input id="input-room-code" type="text" placeholder="كود الغرفة (مثال: EG1234)"
+                       class="flex-1 rounded-xl bg-black/45 border border-amber-400/40 px-3 py-2 text-xs font-bold text-white uppercase focus:outline-none">
+                <button type="button" onclick="joinOnlineRoom()" class="btn-gold px-4 py-2 rounded-xl text-xs">دخول</button>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="createOnlineRoom()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">إنشاء غرفة جديدة</button>
+                <button type="button" onclick="copyInviteLink()" class="flex-1 bg-white/10 hover:bg-white/20 text-amber-300 font-bold py-2 rounded-xl text-xs">نسخ رابط الدعوة</button>
+            </div>
+            <p id="online-status-text" class="text-[11px] text-center text-amber-200 min-h-[16px]"></p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-3">
+        <div class="arabesque-card w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-amber-400/25 pb-2">
+                <h2 class="text-lg font-black text-amber-300">⚙️ إعدادات اللعبة</h2>
+                <button type="button" onclick="closeModal('settings-modal')" class="text-gray-300 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                    <label class="block text-[11px] text-amber-200 mb-1 font-bold">الرصيد المبدئي:</label>
+                    <select id="setting-money" onchange="applyLiveSettings()" class="w-full bg-[#071326] border border-amber-400/40 rounded-xl px-2 py-2 text-white font-bold">
+                        <option value="10000">10,000</option>
+                        <option value="15000" selected>15,000</option>
+                        <option value="20000">20,000</option>
+                        <option value="30000">30,000</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-amber-200 mb-1 font-bold">عدد الجولات:</label>
+                    <select id="setting-rounds" onchange="applyLiveSettings()" class="w-full bg-[#071326] border border-amber-400/40 rounded-xl px-2 py-2 text-white font-bold">
+                        <option value="20">20 جولة</option>
+                        <option value="50" selected>50 جولة</option>
+                        <option value="100">100 جولة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-amber-200 mb-1 font-bold">راتب المرور بالبداية:</label>
+                    <select id="setting-start-bonus" onchange="applyLiveSettings()" class="w-full bg-[#071326] border border-amber-400/40 rounded-xl px-2 py-2 text-white font-bold">
+                        <option value="1500">1,500</option>
+                        <option value="2000" selected>2,000</option>
+                        <option value="3000">3,000</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-amber-200 mb-1 font-bold">سرعة العربية:</label>
+                    <select id="setting-speed" onchange="applyLiveSettings()" class="w-full bg-[#071326] border border-amber-400/40 rounded-xl px-2 py-2 text-white font-bold">
+                        <option value="320">بطيئة</option>
+                        <option value="200" selected>متوسطة</option>
+                        <option value="110">سريعة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-black/30 rounded-xl px-3 py-2 text-xs">
+                <span class="font-bold text-amber-100">صعوبة البوت:</span>
+                <select id="setting-bot-level" onchange="applyLiveSettings()" class="bg-[#071326] border border-amber-400/40 rounded-lg px-2 py-1 text-white font-bold">
+                    <option value="easy">سهل</option>
+                    <option value="normal" selected>متوسط</option>
+                    <option value="hard">ذكي</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-between bg-black/30 rounded-xl px-3 py-2 text-xs">
+                <span class="font-bold text-amber-100">🔊 المؤثرات الصوتية:</span>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="setting-sound" type="checkbox" checked onchange="applyLiveSettings()" class="accent-amber-400 w-4 h-4">
+                    <span id="sound-status-lbl" class="font-bold text-emerald-300">مفعّل</span>
+                </label>
+            </div>
+
+            <div class="bg-black/30 rounded-xl px-3 py-2 text-xs space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-100">🎵 موسيقى عربية هادئة:</span>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="setting-music" type="checkbox" checked onchange="toggleBgMusic(this.checked)" class="accent-amber-400 w-4 h-4">
+                        <span id="music-status-lbl" class="font-bold text-emerald-300">مفعّلة</span>
+                    </label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-amber-200">مستوى الصوت:</span>
+                    <input id="setting-music-vol" type="range" min="0" max="100" value="35" oninput="updateMusicVolume(this.value)" class="flex-1 accent-amber-400 h-1.5">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-emerald-950/80 border border-emerald-400/40 rounded-xl px-3 py-2 text-xs">
+                <div>
+                    <div class="font-black text-emerald-300">🔋 وضع توفير البطارية</div>
+                    <div class="text-[10px] text-gray-300">للأجهزة الضعيفة (يقلل الظلال والتأثيرات)</div>
+                </div>
+                <label class="inline-flex items-center cursor-pointer">
+                    <input id="setting-battery" type="checkbox" onchange="toggleBatterySaver(this.checked)" class="accent-emerald-400 w-5 h-5">
+                </label>
+            </div>
+
+            <div id="in-game-settings-actions" class="hidden grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="restartGame()" class="bg-amber-600 hover:bg-amber-500 text-white font-black py-2 rounded-xl text-xs">🔄 إعادة الجيم</button>
+                <button type="button" onclick="returnToMainMenu()" class="bg-white/10 hover:bg-white/20 text-white font-bold py-2 rounded-xl text-xs">🏠 القائمة الرئيسية</button>
+            </div>
+
+            <button type="button" onclick="closeModal('settings-modal')" class="btn-gold w-full py-2.5 rounded-xl text-sm">حفظ وإغلاق</button>
+        </div>
+    </div>
+
+    <!-- Buy Property Modal -->
+    <div id="buy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-3">
+        <div class="arabesque-card w-full max-w-xs rounded-3xl p-4 text-center">
+            <div id="buy-color-bar" class="h-3.5 w-full rounded-full mb-3 border border-white/20"></div>
+            <div id="buy-icon" class="w-12 h-12 mx-auto mb-2"></div>
+            <h2 id="buy-title" class="text-xl font-black text-white"></h2>
+            <p class="text-[11px] text-amber-200/90 font-bold mt-0.5" id="buy-group-label"></p>
+            <p class="text-xs text-gray-200 mt-1.5">سعر الشراء: <span id="buy-price" class="font-black text-amber-300"></span></p>
+            <p class="text-xs text-gray-200">الإيجار الأساسي: <span id="buy-rent" class="font-black text-emerald-300"></span></p>
+            <div class="flex gap-2 mt-4">
+                <button type="button" onclick="confirmBuyProperty()" class="flex-1 btn-gold py-2.5 rounded-xl text-sm">شراء الآن</button>
+                <button type="button" onclick="declineBuyProperty()" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-bold py-2.5 rounded-xl text-sm">تخطي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Modal -->
+    <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-3">
+        <div class="arabesque-card w-full max-w-xs rounded-3xl p-5 text-center">
+            <div id="card-type-badge" class="inline-block px-3 py-0.5 rounded-full text-xs font-black mb-2"></div>
+            <div id="card-emoji" class="text-5xl my-2"></div>
+            <h3 id="card-text" class="text-base font-extrabold text-white leading-relaxed mb-4"></h3>
+            <button type="button" onclick="closeCardModal()" class="btn-gold w-full py-2.5 rounded-xl text-sm">حسناً</button>
+        </div>
+    </div>
+
+    <!-- My Properties Modal -->
+    <div id="props-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3">
+        <div class="arabesque-card w-full max-w-md max-h-[82vh] flex flex-col rounded-3xl p-4">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-400/25">
+                <h2 class="text-lg font-black text-amber-300">🏠 أملاكي ومدنك</h2>
+                <button type="button" onclick="closeModal('props-modal')" class="text-gray-300 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+            <div id="props-list" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Taunts Modal -->
+    <div id="taunts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-3" onclick="closeModal('taunts-modal')">
+        <div class="arabesque-card rounded-3xl p-4" onclick="event.stopPropagation()">
+            <div class="text-center text-sm font-black text-amber-300 mb-3">أرسل تعبير سريع</div>
+            <div class="grid grid-cols-4 gap-3 text-3xl">
+                <button type="button" onclick="sendTaunt('😂')" class="p-2">😂</button>
+                <button type="button" onclick="sendTaunt('🔥')" class="p-2">🔥</button>
+                <button type="button" onclick="sendTaunt('😎')" class="p-2">😎</button>
+                <button type="button" onclick="sendTaunt('🤑')" class="p-2">🤑</button>
+                <button type="button" onclick="sendTaunt('😭')" class="p-2">😭</button>
+                <button type="button" onclick="sendTaunt('☕')" class="p-2">☕</button>
+                <button type="button" onclick="sendTaunt('🚗')" class="p-2">🚗</button>
+                <button type="button" onclick="sendTaunt('👏')" class="p-2">👏</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. SOCKET.IO BRIDGE (Ready for your Node.js Backend)
+           ===================================================================== */
+        window.SOCKET_CONFIG = {
+            serverUrl: window.location.origin,
+            autoConnect: false
+        };
+
+        const SocketBridge = {
+            socket: null,
+            roomCode: null,
+            isOnline: false,
+            init() {
+                if (typeof io !== 'undefined' && window.SOCKET_CONFIG.autoConnect) {
+                    this.socket = io(window.SOCKET_CONFIG.serverUrl);
+                    this.socket.on('chat_message', (data) => {
+                        appendChatMessage(data.sender || 'لاعب', data.text, false);
+                    });
+                }
+            },
+            emit(eventName, payload) {
+                if (this.socket && this.isOnline) {
+                    this.socket.emit(eventName, { ...payload, roomCode: this.roomCode });
+                }
+            },
+            on(eventName, cb) {
+                if (this.socket) this.socket.on(eventName, cb);
+            }
+        };
+
+        /* =====================================================================
+           2. WEB AUDIO + CALM ARABIC MAQAM HIJAZ BACKGROUND MUSIC
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+        let bgMusicEnabled = true;
+        let bgMusicVolume = 0.35;
+        let bgMusicTimer = null;
+        let bgDroneGain = null;
+        let bgMasterGain = null;
+        let bgNoteStep = 0;
+
+        const HIJAZ_MELODY = [
+            293.66, 311.13, 369.99, 392.00, 440.00, 392.00, 369.99, 311.13,
+            293.66, 0,      369.99, 440.00, 466.16, 440.00, 392.00, 369.99,
+            311.13, 293.66, 0,      293.66, 369.99, 392.00, 440.00, 554.37,
+            587.33, 554.37, 466.16, 440.00, 392.00, 369.99, 311.13, 293.66
+        ];
+
+        function ensureAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function startArabicBgMusic() {
+            if (!bgMusicEnabled) return;
+            try {
+                const ctx = ensureAudioCtx();
+                if (!bgMasterGain) {
+                    bgMasterGain = ctx.createGain();
+                    bgMasterGain.gain.setValueAtTime(bgMusicVolume * 0.28, ctx.currentTime);
+                    bgMasterGain.connect(ctx.destination);
+                }
+                if (!bgDroneGain) {
+                    bgDroneGain = ctx.createGain();
+                    bgDroneGain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    bgDroneGain.connect(bgMasterGain);
+                    [146.83, 220.00].forEach(freq => {
+                        const osc = ctx.createOscillator();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                        osc.connect(bgDroneGain);
+                        osc.start();
+                    });
+                }
+                if (bgMusicTimer) return;
+                bgMusicTimer = setInterval(() => {
+                    if (!bgMusicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+                    const freq = HIJAZ_MELODY[bgNoteStep % HIJAZ_MELODY.length];
+                    bgNoteStep++;
+                    if (freq > 0) playOudPluck(freq);
+                }, 620);
+            } catch (e) {}
+        }
+
+        function playOudPluck(freq) {
+            if (!audioCtx || !bgMasterGain) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1400, now);
+            filter.frequency.exponentialRampToValueAtTime(320, now + 0.9);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.24, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(bgMasterGain);
+            osc.start(now);
+            osc.stop(now + 1.15);
+        }
+
+        function toggleBgMusic(forceState) {
+            bgMusicEnabled = typeof forceState === 'boolean' ? forceState : !bgMusicEnabled;
+            const cb = document.getElementById('setting-music');
+            if (cb) cb.checked = bgMusicEnabled;
+            const lbl = document.getElementById('music-status-lbl');
+            if (lbl) {
+                lbl.textContent = bgMusicEnabled ? 'مفعّلة' : 'متوقفة';
+                lbl.className = `font-bold ${bgMusicEnabled ? 'text-emerald-300' : 'text-red-400'}`;
+            }
+            const quick = document.getElementById('quick-music-btn');
+            if (quick) quick.textContent = bgMusicEnabled ? '🎵' : '🔇';
+            const menuIcon = document.getElementById('menu-music-icon');
+            if (menuIcon) menuIcon.textContent = bgMusicEnabled ? '🎵' : '🔇';
+
+            if (bgMusicEnabled) {
+                startArabicBgMusic();
+                if (bgMasterGain && audioCtx) {
+                    bgMasterGain.gain.setTargetAtTime(bgMusicVolume * 0.28, audioCtx.currentTime, 0.15);
+                }
+            } else if (bgMasterGain && audioCtx) {
+                bgMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+            }
+            pushNotification(bgMusicEnabled ? 'تم تشغيل الموسيقى العربية' : 'تم إيقاف الموسيقى', 'info', bgMusicEnabled ? '🎵' : '🔇');
+        }
+
+        function updateMusicVolume(val) {
+            bgMusicVolume = Math.max(0, Math.min(1, parseInt(val, 10) / 100));
+            if (bgMasterGain && audioCtx && bgMusicEnabled) {
+                bgMasterGain.gain.setTargetAtTime(bgMusicVolume * 0.28, audioCtx.currentTime, 0.08);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = ensureAudioCtx();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'dice') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(190 + Math.random() * 110, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now); osc.stop(now + 0.06);
+                } else if (type === 'step') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.08);
+                } else if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(990, now + 0.08);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'alert') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now); osc.stop(now + 0.22);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(480, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now); osc.stop(now + 0.07);
+                }
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           3. SVG ASSETS: CARS, AVATARS, HOUSES & EGYPTIAN LANDMARKS
+           ===================================================================== */
+        const CAR_OPTIONS = [
+            { id: 'crimson', name: 'أحمر رياضي', color: '#dc2626', accent: '#fca5a5' },
+            { id: 'emerald', name: 'زمردي',      color: '#059669', accent: '#6ee7b7' },
+            { id: 'cobalt',  name: 'أزرق ملكي',  color: '#2563eb', accent: '#93c5fd' },
+            { id: 'gold',    name: 'ذهبي فخم',   color: '#d97706', accent: '#fde68a' }
+        ];
+
+        function getTopDownCarSVG(color, accent) {
+            return `
+            <svg viewBox="0 0 64 36" class="w-full h-full">
+                <g class="car-headlights">
+                    <polygon points="8,7 -14,2 -14,14" fill="rgba(254,240,138,0.55)"/>
+                    <polygon points="8,29 -14,22 -14,34" fill="rgba(254,240,138,0.55)"/>
+                </g>
+                <rect x="12" y="2" width="12" height="5" rx="2" fill="#0f172a"/>
+                <rect x="40" y="2" width="12" height="5" rx="2" fill="#0f172a"/>
+                <rect x="12" y="29" width="12" height="5" rx="2" fill="#0f172a"/>
+                <rect x="40" y="29" width="12" height="5" rx="2" fill="#0f172a"/>
+                <rect x="6" y="6" width="52" height="24" rx="9" fill="${color}" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="18" y="9" width="26" height="18" rx="5" fill="#1e293b"/>
+                <rect x="22" y="10.5" width="18" height="15" rx="3.5" fill="${accent}" opacity="0.9"/>
+                <rect x="5.5" y="9" width="3" height="5" rx="1" fill="#fef08a"/>
+                <rect x="5.5" y="22" width="3" height="5" rx="1" fill="#fef08a"/>
+                <rect x="55.5" y="9" width="2.8" height="5" rx="1" fill="#ef4444"/>
+                <rect x="55.5" y="22" width="2.8" height="5" rx="1" fill="#ef4444"/>
+            </svg>`;
+        }
+
+        function getAvatarSVG(isBot, ringColor = '#d4af37') {
+            if (isBot) {
+                return `<svg viewBox="0 0 40 40" class="w-full h-full">
+                    <rect width="40" height="40" fill="#0f172a"/>
+                    <line x1="20" y1="6" x2="20" y2="11" stroke="${ringColor}" stroke-width="2.5"/>
+                    <circle cx="20" cy="5" r="2.5" fill="#f5d061"/>
+                    <rect x="9" y="11" width="22" height="18" rx="5" fill="#334155" stroke="${ringColor}" stroke-width="1.5"/>
+                    <circle cx="16" cy="19" r="2.5" fill="#38bdf8"/>
+                    <circle cx="24" cy="19" r="2.5" fill="#38bdf8"/>
+                    <rect x="14" y="24" width="12" height="2.2" rx="1" fill="#f5d061"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 40 40" class="w-full h-full">
+                <rect width="40" height="40" fill="#064e3b"/>
+                <circle cx="20" cy="36" r="13" fill="${ringColor}"/>
+                <circle cx="20" cy="19" r="8.5" fill="#f1c27d"/>
+                <path d="M11 16c1-6 17-6 18 0 0 1-18 1-18 0z" fill="#1e293b"/>
+                <circle cx="17" cy="19" r="1.2" fill="#0f172a"/>
+                <circle cx="23" cy="19" r="1.2" fill="#0f172a"/>
+                <path d="M17 23q3 2.5 6 0" stroke="#7c2d12" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        const HOUSE_SVG = `<svg viewBox="0 0 16 16"><polygon points="8,1 1,7 15,7" fill="#16a34a"/><rect x="3" y="7" width="10" height="8" fill="#22c55e" stroke="#064e3b" stroke-width="1"/></svg>`;
+        const HOTEL_SVG = `<svg viewBox="0 0 18 16"><rect x="2" y="2" width="14" height="13" rx="1.5" fill="#f5d061" stroke="#92400e" stroke-width="1.2"/><rect x="5" y="5" width="2.5" height="2.5" fill="#071326"/><rect x="10.5" y="5" width="2.5" height="2.5" fill="#071326"/><rect x="7" y="10" width="4" height="5" fill="#b45309"/></svg>`;
+
+        function getLandmarkSVG(id) {
+            const map = {
+                0: `<svg viewBox="0 0 32 32"><rect x="6" y="4" width="3" height="24" fill="#7c4a21"/><path d="M9 5h16l-3 5 3 5H9z" fill="#059669"/><circle cx="16" cy="10" r="2" fill="#f5d061"/></svg>`,
+                1: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#92400e" stroke-width="2.5"/><path d="M16 6v20M6 16h20M9 9l14 14M23 9L9 23" stroke="#b45309" stroke-width="1.8"/><path d="M4 27q6-3 12 0t12 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                2: `<svg viewBox="0 0 32 32"><path d="M6 25h20v3H6z" fill="#d97706"/><path d="M9 19h14v6H9z" fill="#f59e0b"/><path d="M12 12h8v7h-8z" fill="#fbbf24"/><path d="M14 7h4v5h-4z" fill="#fde68a"/></svg>`,
+                3: `<svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="5" fill="#f59e0b"/><text x="16" y="22" text-anchor="middle" font-size="16" font-weight="900" fill="#071326">؟</text></svg>`,
+                4: `<svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="16" rx="3" fill="#1e293b"/><rect x="10" y="10" width="12" height="6" rx="1" fill="#38bdf8"/><circle cx="11" cy="20" r="1.8" fill="#fef08a"/><circle cx="21" cy="20" r="1.8" fill="#fef08a"/><path d="M8 27l3-4M24 27l-3-4" stroke="#475569" stroke-width="2"/></svg>`,
+                5: `<svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5" fill="#f59e0b"/><path d="M16 15l-5 12h10z" fill="#d97706"/></svg>`,
+                6: `<svg viewBox="0 0 32 32"><path d="M3 16h26v4H3z" fill="#475569"/><path d="M5 20h4v6H5zm7 0h4v6h-4zm7 0h4v6h-4zm6 0h2v6h-2z" fill="#64748b"/><path d="M3 26q7-2 13 0t13 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                8: `<svg viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="18" rx="2" fill="#1e3a8a"/><path d="M10 12h12M10 16h12M10 20h12" stroke="#93c5fd" stroke-width="1.8"/><rect x="13" y="4" width="6" height="4" rx="1" fill="#ef4444"/></svg>`,
+                9: `<svg viewBox="0 0 32 32"><path d="M14 5l2-3 2 3 1 20h-6z" fill="#d97706"/><rect x="10" y="25" width="12" height="3" fill="#92400e"/></svg>`,
+                10: `<svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="22" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="2"/><text x="16" y="20" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">%</text></svg>`,
+                11: `<svg viewBox="0 0 32 32"><path d="M16 5l9 15H16z" fill="#fdfaf2" stroke="#cbd5e1"/><path d="M6 21h20l-3 5H9z" fill="#92400e"/><path d="M4 27q6-2 12 0t12 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                12: `<svg viewBox="0 0 32 32"><path d="M16 6v18M8 24h16M8 12h16" stroke="#059669" stroke-width="2.2"/><path d="M6 12l-2 5h4zm20 0l-2 5h4z" fill="#f59e0b"/></svg>`,
+                13: `<svg viewBox="0 0 32 32"><rect x="7" y="6" width="18" height="19" rx="5" fill="#dc2626"/><rect x="10" y="10" width="12" height="6" rx="1.5" fill="#e0f2fe"/><circle cx="12" cy="21" r="1.6" fill="#fef08a"/><circle cx="20" cy="21" r="1.6" fill="#fef08a"/></svg>`,
+                14: `<svg viewBox="0 0 32 32"><path d="M8 20a8 8 0 0 1 16 0z" fill="#059669"/><rect x="6" y="20" width="20" height="7" fill="#047857"/><rect x="24" y="9" width="3" height="18" fill="#d97706"/></svg>`,
+                15: `<svg viewBox="0 0 32 32"><path d="M3 20q13-14 26 0" stroke="#ea580c" stroke-width="2.5" fill="none"/><path d="M3 20h26" stroke="#334155" stroke-width="2.5"/><path d="M3 26q7-2 13 0t13 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                16: `<svg viewBox="0 0 32 32"><rect x="8" y="12" width="13" height="12" rx="3" fill="#7c4a21"/><path d="M21 14h3a3 3 0 0 1 0 6h-3" fill="none" stroke="#7c4a21" stroke-width="2"/></svg>`,
+                17: `<svg viewBox="0 0 32 32"><path d="M12 26l2-16h4l2 16z" fill="#f8fafc" stroke="#dc2626" stroke-width="1.5"/><rect x="13" y="15" width="6" height="4" fill="#dc2626"/><rect x="12" y="7" width="8" height="3" fill="#1e293b"/></svg>`,
+                19: `<svg viewBox="0 0 32 32"><path d="M5 19h22l-3 5H8z" fill="#0f172a"/><rect x="11" y="12" width="10" height="7" fill="#dc2626"/><path d="M3 26q7-2 13 0t13 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                20: `<svg viewBox="0 0 32 32"><path d="M16 4l2.5 9L28 18v3l-9.5-3v6l3 2.5v2L16 27l-5.5 1.5v-2l3-2.5v-6L4 21v-3l9.5-5z" fill="#0284c7"/></svg>`,
+                21: `<svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="8" ry="5" fill="#0ea5e9"/><polygon points="21,16 27,11 27,21" fill="#f59e0b"/><circle cx="10" cy="15" r="1.2" fill="#071326"/></svg>`,
+                22: `<svg viewBox="0 0 32 32"><circle cx="22" cy="9" r="4" fill="#f59e0b"/><path d="M3 22l8-11 6 7 4-4 8 8z" fill="#b45309"/><path d="M3 26q7-2 13 0t13 0" stroke="#0284c7" stroke-width="3" fill="none"/></svg>`,
+                24: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#dc2626"/><path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+                25: `<svg viewBox="0 0 32 32"><rect x="8" y="8" width="6" height="17" rx="1" fill="#0284c7"/><rect x="17" y="5" width="7" height="20" rx="1" fill="#059669"/><path d="M4 26q7-2 12 0t12 0" stroke="#38bdf8" stroke-width="2.5" fill="none"/></svg>`,
+                26: `<svg viewBox="0 0 32 32"><path d="M16 5l11 6H5z" fill="#059669"/><path d="M8 11v12M13 11v12M19 11v12M24 11v12" stroke="#047857" stroke-width="2.5"/><rect x="5" y="23" width="22" height="3" fill="#065f46"/></svg>`,
+                27: `<svg viewBox="0 0 32 32"><rect x="6" y="13" width="20" height="12" fill="#d6d3d1" stroke="#78716c"/><rect x="12" y="8" width="8" height="7" fill="#e7e5e4"/><path d="M3 26q7-2 13 0t13 0" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`,
+                28: `<svg viewBox="0 0 32 32"><path d="M16 3l3 4v20h-6V7z" fill="#1d4ed8"/><path d="M15 6h2v18h-2z" fill="#93c5fd"/><rect x="9" y="18" width="4" height="9" fill="#334155"/><rect x="19" y="15" width="4" height="12" fill="#475569"/></svg>`,
+                29: `<svg viewBox="0 0 32 32"><circle cx="16" cy="8" r="2.5" fill="none" stroke="#1e293b" stroke-width="2"/><path d="M16 10.5V25M11 14h10M8 20a8 8 0 0 0 16 0" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+                30: `<svg viewBox="0 0 32 32"><rect x="6" y="17" width="20" height="9" fill="#d97706"/><path d="M10 17l3-9h6l3 9z" fill="#b45309"/><rect x="14" y="21" width="4" height="5" fill="#7c2d12"/></svg>`,
+                31: `<svg viewBox="0 0 32 32"><path d="M13 27l1.5-17h3L19 27z" fill="#475569"/><ellipse cx="16" cy="9" rx="5" ry="2.2" fill="#d97706"/><rect x="15" y="4" width="2" height="4" fill="#059669"/></svg>`
+            };
+            map[7] = map[3]; map[18] = map[3]; map[23] = map[3];
+            return map[id] || map[3];
+        }
+
+        /* =====================================================================
+           4. BOARD DATA & STATE (Single Clean Definition - Themed Color Groups)
+           ===================================================================== */
+        const COLOR_GROUPS = {
+            oasis:   { label: 'مدن الواحات والفيوم',   color: '#b45309' },
+            upper:   { label: 'مدن الصعيد',            color: '#dc2626' },
+            delta:   { label: 'مدن الدلتا',            color: '#15803d' },
+            canal:   { label: 'مدن القناة',            color: '#0369a1' },
+            tourist: { label: 'المدن السياحية',        color: '#0891b2' },
+            capital: { label: 'العاصمة والرفاهية',     color: '#7c3aed' },
+            trans:   { label: 'المواصلات والمحطات',    color: '#334155' }
+        };
+
+        const TILES = [
+            { id: 0,  name: 'البداية',      sub: 'خد راتبك', type: 'start',     row: 9, col: 9 },
+            { id: 1,  name: 'الفيوم',       price: 600,  rent: 70,  color: '#b45309', group: 'oasis',   type: 'city', row: 9, col: 8 },
+            { id: 2,  name: 'بني سويف',     price: 700,  rent: 80,  color: '#b45309', group: 'oasis',   type: 'city', row: 9, col: 7 },
+            { id: 3,  name: 'حظ',           type: 'luck', row: 9, col: 6 },
+            { id: 4,  name: 'محطة مصر',     price: 2000, rent: 250, color: '#334155', group: 'trans',   type: 'transport', row: 9, col: 5 },
+            { id: 5,  name: 'المنيا',       price: 1000, rent: 110, color: '#dc2626', group: 'upper',   type: 'city', row: 9, col: 4 },
+            { id: 6,  name: 'أسيوط',        price: 1100, rent: 120, color: '#dc2626', group: 'upper',   type: 'city', row: 9, col: 3 },
+            { id: 7,  name: 'حظ',           type: 'luck', row: 9, col: 2 },
+            { id: 8,  name: 'القسم',        sub: 'زيارة', type: 'jail', row: 9, col: 1 },
+            { id: 9,  name: 'الأقصر',       price: 1400, rent: 150, color: '#dc2626', group: 'upper',   type: 'city', row: 8, col: 1 },
+            { id: 10, name: 'الضرايب',      price: 1500, type: 'tax', row: 7, col: 1 },
+            { id: 11, name: 'أسوان',        price: 1500, rent: 165, color: '#dc2626', group: 'upper',   type: 'city', row: 6, col: 1 },
+            { id: 12, name: 'محكمة',        type: 'court', row: 5, col: 1 },
+            { id: 13, name: 'المترو',       price: 2000, rent: 250, color: '#334155', group: 'trans',   type: 'transport', row: 4, col: 1 },
+            { id: 14, name: 'طنطا',         price: 1800, rent: 195, color: '#15803d', group: 'delta',   type: 'city', row: 3, col: 1 },
+            { id: 15, name: 'المنصورة',     price: 1900, rent: 210, color: '#15803d', group: 'delta',   type: 'city', row: 2, col: 1 },
+            { id: 16, name: 'صندوق القهوة', type: 'coffee', row: 1, col: 1 },
+            { id: 17, name: 'بورسعيد',      price: 2200, rent: 240, color: '#0369a1', group: 'canal',   type: 'city', row: 1, col: 2 },
+            { id: 18, name: 'حظ',           type: 'luck', row: 1, col: 3 },
+            { id: 19, name: 'الإسماعيلية',  price: 2300, rent: 250, color: '#0369a1', group: 'canal',   type: 'city', row: 1, col: 4 },
+            { id: 20, name: 'المطار',       price: 2000, rent: 250, color: '#334155', group: 'trans',   type: 'transport', row: 1, col: 5 },
+            { id: 21, name: 'الغردقة',      price: 2600, rent: 280, color: '#0891b2', group: 'tourist', type: 'city', row: 1, col: 6 },
+            { id: 22, name: 'شرم الشيخ',    price: 2700, rent: 295, color: '#0891b2', group: 'tourist', type: 'city', row: 1, col: 7 },
+            { id: 23, name: 'حظ',           type: 'luck', row: 1, col: 8 },
+            { id: 24, name: 'اتمسكت!',      sub: 'على القسم', type: 'gotojail', row: 1, col: 9 },
+            { id: 25, name: 'العلمين',      price: 3000, rent: 320, color: '#0891b2', group: 'tourist', type: 'city', row: 2, col: 9 },
+            { id: 26, name: 'محكمة',        type: 'court', row: 3, col: 9 },
+            { id: 27, name: 'إسكندرية',     price: 3200, rent: 350, color: '#7c3aed', group: 'capital', type: 'city', row: 4, col: 9 },
+            { id: 28, name: 'العاصمة',      price: 6000, rent: 650, color: '#7c3aed', group: 'capital', type: 'city', row: 5, col: 9 },
+            { id: 29, name: 'الميناء',      price: 2000, rent: 250, color: '#334155', group: 'trans',   type: 'transport', row: 6, col: 9 },
+            { id: 30, name: 'مصر الجديدة',  price: 3500, rent: 380, color: '#7c3aed', group: 'capital', type: 'city', row: 7, col: 9 },
+            { id: 31, name: 'الزمالك',      price: 4000, rent: 420, color: '#7c3aed', group: 'capital', type: 'city', row: 8, col: 9 }
+        ];
+
+        const LUCK_CARDS = [
+            { text: 'مبروك! كسبت في مسابقة البرمجة 1,500 جنيه 🎉', amount: 1500, emoji: '🏆' },
+            { text: 'عزمت صحابك على قهوة وكشري! ادفع 400 جنيه', amount: -400, emoji: '☕', toPot: true },
+            { text: 'جالك مكافأة عيدية 1,000 جنيه!', amount: 1000, emoji: '🎁' },
+            { text: 'مخالفة سرعة بالعربية! ادفع 600 جنيه لصندوق القهوة', amount: -600, emoji: '🚓', toPot: true }
+        ];
+
+        const COURT_CARDS = [
+            { text: 'كسبت قضية إيجار قديم! استلم 2,000 جنيه', amount: 2000, emoji: '⚖️' },
+            { text: 'غرامة تأخير ضرائب! ادفع 700 جنيه لصندوق القهوة', amount: -700, emoji: '📜', toPot: true },
+            { text: 'تسوية ودية مع الجيران! استلم 800 جنيه', amount: 800, emoji: '🤝' }
+        ];
+
+        let selectedCarId = 'crimson';
+        let batterySaver = false;
+        let gameInitialized = false;
+        let tileCenterCache = [];
+        let unreadChatCount = 0;
+        let chatOpen = false;
+
+        let state = {
+            mode: 'bot',
+            round: 1,
+            maxRounds: 50,
+            startBonus: 2000,
+            moveSpeed: 200,
+            botLevel: 'normal',
+            coffeePot: 0,
+            currentPlayerIdx: 0,
+            players: [],
+            ownership: {},
+            isBusy: false,
+            pendingTileId: null
+        };
+
+        /* =====================================================================
+           5. 3D DICE BUILDER & ROLLER
+           ===================================================================== */
+        const DICE_ROTATIONS = {
+            1: { x: 0,   y: 0 },
+            6: { x: 0,   y: 180 },
+            2: { x: 0,   y: -90 },
+            5: { x: 0,   y: 90 },
+            3: { x: -90, y: 0 },
+            4: { x: 90,  y: 0 }
+        };
+
+        function build3DDice(id) {
+            const cube = document.getElementById(id);
+            if (!cube) return;
+            const patterns = {
+                1: [5],
+                2: [1, 9],
+                3: [1, 5, 9],
+                4: [1, 3, 7, 9],
+                5: [1, 3, 5, 7, 9],
+                6: [1, 3, 4, 6, 7, 9]
+            };
+            let html = '';
+            for (let val = 1; val <= 6; val++) {
+                let pips = '';
+                for (let c = 1; c <= 9; c++) {
+                    pips += patterns[val].includes(c) ? '<span class="dice-pip"></span>' : '<span></span>';
+                }
+                html += `<div class="dice-face face-${val}" data-val="${val}">${pips}</div>`;
+            }
+            cube.innerHTML = html;
+        }
+
+        async function roll3DDicePair() {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const c1 = document.getElementById('dice-1');
+            const c2 = document.getElementById('dice-2');
+            const w1 = document.getElementById('dice-wrap-1');
+            const w2 = document.getElementById('dice-wrap-2');
+            const spins = batterySaver ? 1 : 2;
+            const r1 = DICE_ROTATIONS[d1];
+            const r2 = DICE_ROTATIONS[d2];
+
+            c1.style.transition = batterySaver ? 'transform 0.35s ease-out' : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)';
+            c2.style.transition = batterySaver ? 'transform 0.38s ease-out' : 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)';
+
+            const ticks = batterySaver ? 2 : 5;
+            for (let i = 0; i < ticks; i++) {
+                playSound('dice');
+                await sleep(85);
+                if (i === 0) {
+                    c1.style.transform = `rotateX(${r1.x + spins * 360}deg) rotateY(${r1.y + spins * 360}deg)`;
+                    c2.style.transform = `rotateX(${r2.x + spins * 360}deg) rotateY(${r2.y - spins * 360}deg)`;
+                }
+            }
+            await sleep(batterySaver ? 150 : 360);
+            w1.classList.remove('dice-bounce');
+            w2.classList.remove('dice-bounce');
+            void w1.offsetWidth;
+            w1.classList.add('dice-bounce');
+            w2.classList.add('dice-bounce');
+            return { d1, d2 };
+        }
+
+        /* =====================================================================
+           6. INITIALIZATION (Main Menu Only on DOMContentLoaded)
+           ===================================================================== */
+        document.addEventListener('DOMContentLoaded', function() {
+            SocketBridge.init();
+            renderCarSelector();
+            window.addEventListener('resize', () => {
+                if (gameInitialized) positionAllCarTokens();
+            });
+        });
+
+        function renderCarSelector() {
+            const container = document.getElementById('car-selector');
+            if (!container) return;
+            container.innerHTML = CAR_OPTIONS.map(car => `
+                <button type="button" onclick="selectCar('${car.id}')"
+                    class="rounded-xl p-1.5 border-2 transition flex flex-col items-center ${car.id === selectedCarId ? 'border-amber-400 bg-white/15 scale-105' : 'border-white/15 bg-black/30'}">
+                    <div class="w-11 h-7">${getTopDownCarSVG(car.color, car.accent)}</div>
+                    <span class="text-[9.5px] font-bold mt-0.5 text-amber-100">${car.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectCar(id) {
+            selectedCarId = id;
+            playSound('click');
+            renderCarSelector();
+        }
+
+        function renderBoard() {
+            const grid = document.getElementById('board-grid');
+            grid.querySelectorAll('.tile').forEach(el => el.remove());
+
+            TILES.forEach(tile => {
+                const el = document.createElement('div');
+                const isCorner = [0, 8, 16, 24].includes(tile.id);
+                el.className = `tile ${isCorner ? 'corner' : ''}`;
+                el.id = `tile-${tile.id}`;
+                el.style.gridRow = tile.row;
+                el.style.gridColumn = tile.col;
+                el.onclick = () => showTileInfo(tile);
+
+                let html = '';
+                if (tile.color) html += `<div class="tile-color-bar" style="background:${tile.color}"></div>`;
+                html += `<div class="tile-name mt-0.5">${tile.name}</div>`;
+                html += `<div class="tile-icon">${getLandmarkSVG(tile.id)}</div>`;
+                if (tile.price) html += `<div class="tile-price">${tile.price.toLocaleString()}</div>`;
+                else if (tile.sub) html += `<div class="tile-price text-[6px]">${tile.sub}</div>`;
+                el.innerHTML = html;
+                grid.appendChild(el);
+            });
+        }
+
+        function showTileInfo(tile) {
+            const own = state.ownership[tile.id];
+            if (own) {
+                const owner = state.players[own.ownerIdx];
+                pushNotification(`${tile.name} — ملك ${owner.name} | إيجار: ${getTileRent(tile.id)}`, 'info', '🏠');
+            } else if (tile.price) {
+                const groupTxt = tile.group && COLOR_GROUPS[tile.group] ? ` (${COLOR_GROUPS[tile.group].label})` : '';
+                pushNotification(`${tile.name}${groupTxt} — سعر: ${tile.price.toLocaleString()}`, 'info', '🏙️');
+            } else {
+                pushNotification(tile.name, 'info', '📍');
+            }
+        }
+
+        /* =====================================================================
+           7. SETTINGS & SCREEN TRANSITIONS
+           ===================================================================== */
+        function applyLiveSettings() {
+            state.maxRounds = parseInt(document.getElementById('setting-rounds').value, 10) || 50;
+            state.startBonus = parseInt(document.getElementById('setting-start-bonus').value, 10) || 2000;
+            state.moveSpeed = parseInt(document.getElementById('setting-speed').value, 10) || 200;
+            state.botLevel = document.getElementById('setting-bot-level').value || 'normal';
+            soundEnabled = document.getElementById('setting-sound').checked;
+            document.getElementById('sound-status-lbl').textContent = soundEnabled ? 'مفعّل' : 'مقفول';
+            document.getElementById('sound-status-lbl').className = `font-bold ${soundEnabled ? 'text-emerald-300' : 'text-red-400'}`;
+            if (gameInitialized) updateUI();
+        }
+
+        function toggleBatterySaver(forceState) {
+            batterySaver = typeof forceState === 'boolean' ? forceState : !batterySaver;
+            document.body.classList.toggle('battery-saver', batterySaver);
+            const cb = document.getElementById('setting-battery');
+            if (cb) cb.checked = batterySaver;
+            const quick = document.getElementById('quick-battery-btn');
+            if (quick) quick.textContent = batterySaver ? '🔋⚡' : '🔋';
+            pushNotification(batterySaver ? 'تم تفعيل وضع توفير البطارية' : 'تم إيقاف وضع توفير البطارية', batterySaver ? 'success' : 'info', '🔋');
+        }
+
+        function startBotGame() {
+            applyLiveSettings();
+            playSound('click');
+            if (bgMusicEnabled) startArabicBgMusic();
+
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            document.getElementById('in-game-settings-actions').classList.remove('hidden');
+            document.getElementById('in-game-settings-actions').classList.add('grid');
+
+            if (!gameInitialized) {
+                renderBoard();
+                build3DDice('dice-1');
+                build3DDice('dice-2');
+                gameInitialized = true;
+            }
+
+            const initialMoney = parseInt(document.getElementById('setting-money').value, 10) || 15000;
+            const name = document.getElementById('input-player-name').value.trim() || 'البطل';
+            const userCar = CAR_OPTIONS.find(c => c.id === selectedCarId) || CAR_OPTIONS[0];
+            const botCar = CAR_OPTIONS.find(c => c.id !== selectedCarId) || CAR_OPTIONS[1];
+
+            state.mode = 'bot';
+            state.round = 1;
+            state.coffeePot = 0;
+            state.ownership = {};
+            state.currentPlayerIdx = 0;
+            state.isBusy = false;
+            state.players = [
+                { id: 0, name, money: initialMoney, pos: 0, isBot: false, car: userCar, jailed: false },
+                { id: 1, name: 'البوت الذكي', money: initialMoney, pos: 0, isBot: true, car: botCar, jailed: false }
+            ];
+
+            document.getElementById('mode-label').textContent = 'ضد البوت';
+            document.getElementById('roll-btn').disabled = false;
+            updateBoardOwnership();
+            updateUI();
+
+            document.getElementById('chat-messages').innerHTML = '';
+            unreadChatCount = 0;
+            updateChatBadge();
+            appendChatMessage('البوت الذكي', 'أهلاً بيك يا بطل! وريني هتقدر تكسبني ولا لأ 😎', false);
+
+            requestAnimationFrame(() => {
+                createCarTokens();
+                showInfoBanner('أنت اللي هتبدأ! ارمي الزهر', 'success', '🏁');
+            });
+        }
+
+        function returnToMainMenu() {
+            closeModal('settings-modal');
+            chatOpen = false;
+            document.getElementById('chat-drawer').classList.remove('open');
+            state.isBusy = false;
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'flex';
+            document.getElementById('in-game-settings-actions').classList.add('hidden');
+            document.getElementById('in-game-settings-actions').classList.remove('grid');
+        }
+
+        function restartGame() {
+            closeModal('settings-modal');
+            startBotGame();
+        }
+
+        /* =====================================================================
+           8. ONLINE MODAL (Node.js / Socket.IO)
+           ===================================================================== */
+        function openOnlineModal() {
+            document.getElementById('online-modal').classList.remove('hidden');
+            document.getElementById('online-modal').classList.add('flex');
+        }
+
+        function createOnlineRoom() {
+            const code = 'EG' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('input-room-code').value = code;
+            SocketBridge.roomCode = code;
+            SocketBridge.isOnline = true;
+            document.getElementById('online-status-text').textContent = `تم إنشاء الغرفة ${code} — جاهزة للربط مع Node.js!`;
+            SocketBridge.emit('create_room', { name: document.getElementById('input-player-name').value, car: selectedCarId });
+            pushNotification(`تم إنشاء غرفة: ${code}`, 'success', '🌐');
+        }
+
+        function joinOnlineRoom() {
+            const code = document.getElementById('input-room-code').value.trim();
+            if (!code) {
+                document.getElementById('online-status-text').textContent = 'اكتب كود الغرفة أولاً!';
+                return;
+            }
+            SocketBridge.roomCode = code;
+            SocketBridge.isOnline = true;
+            document.getElementById('online-status-text').textContent = `جاري الاتصال بالغرفة ${code}...`;
+            SocketBridge.emit('join_room', { name: document.getElementById('input-player-name').value, car: selectedCarId });
+        }
+
+        function copyInviteLink() {
+            const code = document.getElementById('input-room-code').value.trim() || 'EGYPT7';
+            const temp = document.createElement('input');
+            temp.value = `${window.location.origin}${window.location.pathname}?room=${code}`;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            document.getElementById('online-status-text').textContent = 'تم نسخ رابط الدعوة!';
+            playSound('coin');
+            pushNotification('تم نسخ رابط الدعوة', 'success', '📋');
+        }
+
+        /* =====================================================================
+           9. ULTRA-SMOOTH 60 FPS GPU-ACCELERATED CAR MOVEMENT
+           ===================================================================== */
+        function computeTileCenterCache() {
+            const grid = document.getElementById('board-grid');
+            if (!grid) return;
+            const gridRect = grid.getBoundingClientRect();
+            tileCenterCache = TILES.map(t => {
+                const el = document.getElementById(`tile-${t.id}`);
+                if (!el) return { x: 0, y: 0 };
+                const r = el.getBoundingClientRect();
+                return {
+                    x: (r.left - gridRect.left) + (r.width / 2),
+                    y: (r.top - gridRect.top) + (r.height / 2)
+                };
+            });
+        }
+
+        function createCarTokens() {
+            const layer = document.getElementById('tokens-layer');
+            layer.innerHTML = '';
+            state.players.forEach(p => {
+                const token = document.createElement('div');
+                token.className = 'car-token';
+                token.id = `token-${p.id}`;
+                token.innerHTML = getTopDownCarSVG(p.car.color, p.car.accent);
+                layer.appendChild(token);
+            });
+            computeTileCenterCache();
+            positionAllCarTokens();
+        }
+
+        function getDirectionAngle(pos) {
+            if (pos >= 0 && pos < 8) return 0;
+            if (pos >= 8 && pos < 16) return 90;
+            if (pos >= 16 && pos < 24) return 180;
+            return -90;
+        }
+
+        function applyCarTransform(token, x, y, angle) {
+            token.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
+        }
+
+        function positionAllCarTokens() {
+            computeTileCenterCache();
+            state.players.forEach((p, idx) => {
+                const token = document.getElementById(`token-${p.id}`);
+                const c = tileCenterCache[p.pos];
+                if (!token || !c) return;
+                applyCarTransform(token, c.x + (idx === 0 ? -4 : 4), c.y + (idx === 0 ? -4 : 4), getDirectionAngle(p.pos));
+            });
+        }
+
+        function animateSegment(token, fx, fy, tx, ty, angle, duration) {
+            return new Promise(resolve => {
+                const start = performance.now();
+                function step(now) {
+                    const t = Math.min(1, (now - start) / duration);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    applyCarTransform(token, fx + (tx - fx) * ease, fy + (ty - fy) * ease, angle);
+                    if (t < 1) requestAnimationFrame(step);
+                    else resolve();
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        async function movePlayerStepByStep(player, steps) {
+            const token = document.getElementById(`token-${player.id}`);
+            if (!token) return;
+            computeTileCenterCache();
+            const ox = player.id === 0 ? -4 : 4;
+            const oy = player.id === 0 ? -4 : 4;
+            const dur = batterySaver ? Math.max(90, state.moveSpeed - 70) : state.moveSpeed;
+
+            token.classList.add('car-moving');
+            for (let i = 0; i < steps; i++) {
+                const fromPos = player.pos;
+                const toPos = (player.pos + 1) % TILES.length;
+                const fromC = tileCenterCache[fromPos];
+                const toC = tileCenterCache[toPos];
+                const angle = getDirectionAngle(fromPos);
+
+                player.pos = toPos;
+                if (toPos === 0) {
+                    player.money += state.startBonus;
+                    playSound('coin');
+                    showInfoBanner(`${player.name} مرّ بالبداية وخد ${state.startBonus.toLocaleString()}!`, 'success', '💰');
+                } else {
+                    playSound('step');
+                }
+
+                await animateSegment(token, fromC.x + ox, fromC.y + oy, toC.x + ox, toC.y + oy, angle, dur);
+                updateUI();
+            }
+            const fc = tileCenterCache[player.pos];
+            applyCarTransform(token, fc.x + ox, fc.y + oy, getDirectionAngle(player.pos));
+            token.classList.remove('car-moving');
+        }
+
+        /* =====================================================================
+           10. GAMEPLAY LOOP
+           ===================================================================== */
+        async function handleRollClick() {
+            if (!gameInitialized || state.isBusy || state.players.length === 0) return;
+            const current = state.players[state.currentPlayerIdx];
+            if (current.isBot) return;
+            await executeTurn(current);
+        }
+
+        async function executeTurn(player) {
+            state.isBusy = true;
+            document.getElementById('roll-btn').disabled = true;
+
+            if (player.jailed) {
+                player.jailed = false;
+                if (player.money >= 500) {
+                    player.money -= 500;
+                    state.coffeePot += 500;
+                    showInfoBanner(`${player.name} دفع كفالة 500 وخرج`, 'warning', '🚓');
+                }
+                updateUI();
+                await sleep(500);
+            }
+
+            const { d1, d2 } = await roll3DDicePair();
+            const total = d1 + d2;
+            showInfoBanner(`${player.name} رمى: ${d1} + ${d2} = ${total}`, 'dice', '🎲');
+            SocketBridge.emit('roll_dice', { d1, d2 });
+            if (d1 === d2 && !player.isBot) botReactChat('doubles');
+
+            await movePlayerStepByStep(player, total);
+            await handleTileLanding(player, TILES[player.pos]);
+        }
+
+        async function handleTileLanding(player, tile) {
+            if (tile.type === 'city' || tile.type === 'transport') {
+                const own = state.ownership[tile.id];
+                if (!own) {
+                    if (player.isBot) {
+                        const reserve = state.botLevel === 'hard' ? 250 : state.botLevel === 'normal' ? 600 : 1800;
+                        if (player.money >= tile.price + reserve) buyPropertyFor(player, tile);
+                        await sleep(600);
+                        endTurn();
+                    } else if (player.money >= tile.price) {
+                        openBuyModal(tile);
+                        return;
+                    } else {
+                        showInfoBanner(`معكش فلوس كفاية لـ ${tile.name}`, 'warning', '💸');
+                        await sleep(750);
+                        endTurn();
+                    }
+                } else if (own.ownerIdx !== player.id) {
+                    const owner = state.players[own.ownerIdx];
+                    const rent = getTileRent(tile.id);
+                    player.money -= rent;
+                    owner.money += rent;
+                    playSound('alert');
+                    showInfoBanner(`${player.name} دفع إيجار ${rent.toLocaleString()} لـ ${owner.name}`, 'danger', '💸');
+                    if (player.isBot) botReactChat('bot_paid_rent');
+                    else botReactChat('player_paid_rent');
+                    updateUI();
+                    await sleep(850);
+                    endTurn();
+                } else {
+                    endTurn();
+                }
+            } else if (tile.type === 'tax') {
+                player.money -= tile.price;
+                state.coffeePot += tile.price;
+                playSound('alert');
+                showInfoBanner(`${player.name} دفع ضرايب ${tile.price.toLocaleString()}`, 'danger', '💸');
+                updateUI();
+                await sleep(800);
+                endTurn();
+            } else if (tile.type === 'coffee') {
+                if (state.coffeePot > 0) {
+                    const prize = state.coffeePot;
+                    player.money += prize;
+                    state.coffeePot = 0;
+                    playSound('coin');
+                    showInfoBanner(`${player.name} كسب صندوق القهوة (${prize.toLocaleString()})!`, 'success', '☕');
+                } else {
+                    showInfoBanner('صندوق القهوة فاضي!', 'info', '☕');
+                }
+                updateUI();
+                await sleep(800);
+                endTurn();
+            } else if (tile.type === 'gotojail') {
+                player.pos = 8;
+                player.jailed = true;
+                playSound('alert');
+                positionAllCarTokens();
+                showInfoBanner(`اتمسكت يا ${player.name}! على القسم`, 'danger', '👮');
+                updateUI();
+                await sleep(900);
+                endTurn();
+            } else if (tile.type === 'luck' || tile.type === 'court') {
+                const isCourt = tile.type === 'court';
+                const deck = isCourt ? COURT_CARDS : LUCK_CARDS;
+                const card = deck[Math.floor(Math.random() * deck.length)];
+                player.money += card.amount;
+                if (card.toPot && card.amount < 0) state.coffeePot += Math.abs(card.amount);
+                playSound(card.amount >= 0 ? 'coin' : 'alert');
+                updateUI();
+
+                if (player.isBot) {
+                    showInfoBanner(`${player.name}: ${card.text}`, card.amount >= 0 ? 'success' : 'warning', card.emoji);
+                    await sleep(950);
+                    endTurn();
+                } else {
+                    openCardModal(isCourt ? 'محكمة' : 'حظ', card.emoji, card.text);
+                    return;
+                }
+            } else {
+                endTurn();
+            }
+        }
+
+        function getTileRent(tileId) {
+            const tile = TILES[tileId];
+            const own = state.ownership[tileId];
+            if (!own) return 0;
+            if (own.houses === 5) return tile.rent * 4;
+            return tile.rent + (own.houses * Math.floor(tile.rent * 0.75));
+        }
+
+        function countOwnedInGroup(playerId, group) {
+            if (!group || group === 'trans') return 0;
+            return TILES.filter(t => t.group === group && state.ownership[t.id]?.ownerIdx === playerId).length;
+        }
+
+        function canBuildHouseOn(tileId, playerId) {
+            const tile = TILES[tileId];
+            if (!tile || tile.type !== 'city') return false;
+            return countOwnedInGroup(playerId, tile.group) >= 2;
+        }
+
+        function buyPropertyFor(player, tile) {
+            player.money -= tile.price;
+            state.ownership[tile.id] = { ownerIdx: player.id, houses: 0 };
+            playSound('coin');
+            showInfoBanner(`${player.name} اشترى ${tile.name}!`, 'success', '🏠');
+            SocketBridge.emit('buy_property', { tileId: tile.id, playerId: player.id });
+            if (!player.isBot) botReactChat('player_bought', tile.name);
+            updateBoardOwnership();
+            updateUI();
+        }
+
+        function openBuyModal(tile) {
+            state.pendingTileId = tile.id;
+            document.getElementById('buy-color-bar').style.background = tile.color || '#334155';
+            document.getElementById('buy-icon').innerHTML = getLandmarkSVG(tile.id);
+            document.getElementById('buy-title').textContent = tile.name;
+            document.getElementById('buy-group-label').textContent = tile.group && COLOR_GROUPS[tile.group] ? COLOR_GROUPS[tile.group].label : '';
+            document.getElementById('buy-price').textContent = tile.price.toLocaleString();
+            document.getElementById('buy-rent').textContent = tile.rent.toLocaleString();
+            document.getElementById('buy-modal').classList.remove('hidden');
+            document.getElementById('buy-modal').classList.add('flex');
+        }
+
+        function confirmBuyProperty() {
+            buyPropertyFor(state.players[state.currentPlayerIdx], TILES[state.pendingTileId]);
+            closeModal('buy-modal');
+            endTurn();
+        }
+
+        function declineBuyProperty() {
+            closeModal('buy-modal');
+            endTurn();
+        }
+
+        function openCardModal(type, emoji, text) {
+            const badge = document.getElementById('card-type-badge');
+            badge.textContent = type;
+            badge.className = `inline-block px-3 py-0.5 rounded-full text-xs font-black mb-2 ${type === 'محكمة' ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-[#071326]'}`;
+            document.getElementById('card-emoji').textContent = emoji;
+            document.getElementById('card-text').textContent = text;
+            document.getElementById('card-modal').classList.remove('hidden');
+            document.getElementById('card-modal').classList.add('flex');
+        }
+
+        function closeCardModal() {
+            closeModal('card-modal');
+            endTurn();
+        }
+
+        function endTurn() {
+            if (document.getElementById('game-screen').style.display === 'none') return;
+            state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+            if (state.currentPlayerIdx === 0) state.round++;
+            updateUI();
+
+            const next = state.players[state.currentPlayerIdx];
+            if (next.isBot) {
+                state.isBusy = true;
+                document.getElementById('roll-btn').disabled = true;
+                showInfoBanner('دور البوت الذكي...', 'info', '🤖');
+                setTimeout(() => executeTurn(next), 800);
+            } else {
+                state.isBusy = false;
+                document.getElementById('roll-btn').disabled = false;
+                showInfoBanner('دورك الآن! ارمي الزهر', 'info', '🎲');
+            }
+        }
+
+        /* =====================================================================
+           11. UI UPDATES, OWNERSHIP VISUALS & MY PROPERTIES MODAL
+           ===================================================================== */
+        function updateUI() {
+            document.getElementById('round-counter').textContent = `${state.round}/${state.maxRounds}`;
+            document.getElementById('coffee-pot-value').textContent = state.coffeePot.toLocaleString();
+
+            const me = state.players[0];
+            if (me) {
+                document.getElementById('local-player-name').textContent = me.name;
+                document.getElementById('local-player-money').textContent = me.money.toLocaleString();
+                document.getElementById('local-avatar-preview').innerHTML = getAvatarSVG(false, me.car.color);
+                document.getElementById('my-props-count').textContent = Object.values(state.ownership).filter(o => o.ownerIdx === 0).length;
+            }
+
+            const topBar = document.getElementById('top-players-bar');
+            topBar.innerHTML = state.players.filter(p => p.id !== 0).map(p => {
+                const count = Object.values(state.ownership).filter(o => o.ownerIdx === p.id).length;
+                const active = state.currentPlayerIdx === p.id;
+                return `
+                <div class="money-card ${active ? 'active-player-card' : ''} rounded-2xl px-3 py-1.5 flex items-center gap-2.5">
+                    <div class="relative w-8 h-8 rounded-full overflow-hidden border border-amber-300/80 bg-[#0e1f3a] flex-shrink-0">
+                        ${getAvatarSVG(p.isBot, p.car.color)}
+                        ${active ? '<span class="absolute -top-0.5 -right-0.5 text-[10px]">👑</span>' : ''}
+                    </div>
+                    <div class="leading-tight">
+                        <div class="text-[11px] font-black text-amber-100 flex items-center gap-1.5">
+                            <span>${p.name}</span>
+                            <span class="text-[9.5px] bg-white/15 px-1.5 rounded-full">🏠 ${count}</span>
+                        </div>
+                        <div class="money-pill rounded-full px-1.5 py-0.5 inline-flex items-center gap-1 mt-0.5">
+                            <svg viewBox="0 0 20 20" class="w-3 h-3 flex-shrink-0"><circle cx="10" cy="10" r="8.5" fill="#f5d061" stroke="#b4881d" stroke-width="1.5"/><text x="10" y="13.5" text-anchor="middle" font-size="9" font-weight="900" fill="#071326">£</text></svg>
+                            <span class="text-[11px] font-black text-amber-300">${p.money.toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateBoardOwnership() {
+            TILES.forEach(tile => {
+                const el = document.getElementById(`tile-${tile.id}`);
+                if (!el) return;
+                el.querySelectorAll('.owner-avatar-badge, .owner-ribbon, .house-indicators').forEach(x => x.remove());
+                el.classList.remove('owned-tile');
+                el.style.removeProperty('--owner-color');
+
+                const priceEl = el.querySelector('.tile-price');
+                const own = state.ownership[tile.id];
+                if (own) {
+                    const p = state.players[own.ownerIdx];
+                    el.classList.add('owned-tile');
+                    el.style.setProperty('--owner-color', p.car.color);
+                    if (priceEl) priceEl.style.visibility = 'hidden';
+
+                    const avatar = document.createElement('div');
+                    avatar.className = 'owner-avatar-badge';
+                    avatar.innerHTML = getAvatarSVG(p.isBot, p.car.color);
+                    el.appendChild(avatar);
+
+                    const ribbon = document.createElement('div');
+                    ribbon.className = 'owner-ribbon';
+                    ribbon.textContent = `إيجار: ${getTileRent(tile.id).toLocaleString()}`;
+                    el.appendChild(ribbon);
+
+                    if (own.houses > 0) {
+                        const houses = document.createElement('div');
+                        houses.className = 'house-indicators';
+                        houses.innerHTML = own.houses === 5 ? HOTEL_SVG : HOUSE_SVG.repeat(own.houses);
+                        el.appendChild(houses);
+                    }
+                } else if (priceEl) {
+                    priceEl.style.visibility = 'visible';
+                }
+            });
+        }
+
+        function openPropertiesModal() {
+            const list = document.getElementById('props-list');
+            const myIds = Object.keys(state.ownership).filter(id => state.ownership[id].ownerIdx === 0);
+            if (myIds.length === 0) {
+                list.innerHTML = `<div class="text-center text-gray-300 py-8 text-sm font-bold">لسه مشتريتش أي مدن!</div>`;
+            } else {
+                list.innerHTML = myIds.map(id => {
+                    const tile = TILES[id];
+                    const own = state.ownership[id];
+                    const upgradeCost = Math.floor(tile.price * 0.5);
+                    const isCity = tile.type === 'city';
+                    const unlocked = canBuildHouseOn(Number(id), 0);
+                    const groupName = tile.group && COLOR_GROUPS[tile.group] ? COLOR_GROUPS[tile.group].label : 'مواصلات';
+                    const levelText = own.houses === 5 ? 'فندق 🏨' : `بيوت: ${own.houses}/4`;
+
+                    let actionHtml = '';
+                    if (!isCity) {
+                        actionHtml = `<span class="text-[10px] font-bold text-gray-300 bg-white/10 px-2 py-1 rounded-xl">مواصلات</span>`;
+                    } else if (own.houses >= 5) {
+                        actionHtml = `<span class="text-[10px] font-black text-amber-300 bg-amber-500/20 px-2.5 py-1.5 rounded-xl">فندق مكتمل</span>`;
+                    } else if (!unlocked) {
+                        actionHtml = `<button type="button" disabled class="bg-white/10 text-gray-400 text-[9.5px] font-bold px-2 py-1.5 rounded-xl cursor-not-allowed max-w-[115px] leading-tight">امتلك مدينتين من نفس اللون للبناء</button>`;
+                    } else {
+                        const lbl = own.houses === 4 ? `+🏨 فندق (${upgradeCost})` : `+🏠 (${upgradeCost})`;
+                        actionHtml = `<button type="button" onclick="upgradeProperty(${id})" class="btn-gold text-[10.5px] px-2.5 py-1.5 rounded-xl whitespace-nowrap">${lbl}</button>`;
+                    }
+
+                    return `
+                    <div class="bg-black/35 border border-amber-400/25 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-12 rounded-full flex-shrink-0" style="background:${tile.color || '#64748b'}"></span>
+                            <div>
+                                <div class="text-sm font-black text-white">${tile.name}</div>
+                                <div class="text-[10px] text-amber-200/85 font-bold">${groupName}</div>
+                                <div class="text-[10.5px] text-emerald-300 font-bold">الإيجار: ${getTileRent(id).toLocaleString()} | ${levelText}</div>
+                            </div>
+                        </div>
+                        ${actionHtml}
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('props-modal').classList.remove('hidden');
+            document.getElementById('props-modal').classList.add('flex');
+        }
+
+        function upgradeProperty(tileId) {
+            const tile = TILES[tileId];
+            const own = state.ownership[tileId];
+            const me = state.players[0];
+            if (!canBuildHouseOn(tileId, 0)) {
+                return pushNotification('امتلك مدينتين من نفس اللون للبناء', 'warning', '🔒');
+            }
+            const cost = Math.floor(tile.price * 0.5);
+            if (own.houses >= 5) return pushNotification('تم بناء فندق بالفعل!', 'warning', '🏨');
+            if (me.money < cost) return pushNotification('رصيدك لا يكفي!', 'danger', '💸');
+            me.money -= cost;
+            own.houses++;
+            playSound('coin');
+            SocketBridge.emit('build_house', { tileId, houses: own.houses });
+            updateBoardOwnership();
+            updateUI();
+            openPropertiesModal();
+            if (own.houses === 5) {
+                pushNotification(`تم بناء فندق ملكي في ${tile.name}!`, 'success', '🏨');
+                botReactChat('player_built');
+            } else {
+                pushNotification(`تم بناء بيت (${own.houses}/4) في ${tile.name}`, 'success', '🏠');
+                botReactChat('player_built');
+            }
+        }
+
+        /* =====================================================================
+           12. IN-GAME CHAT BRIDGE & PLAYFUL BOT REACTIONS
+           ===================================================================== */
+        function toggleChatDrawer() {
+            chatOpen = !chatOpen;
+            const drawer = document.getElementById('chat-drawer');
+            drawer.classList.toggle('open', chatOpen);
+            if (chatOpen) {
+                unreadChatCount = 0;
+                updateChatBadge();
+                const box = document.getElementById('chat-messages');
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function updateChatBadge() {
+            const badge = document.getElementById('chat-unread-badge');
+            if (!badge) return;
+            if (unreadChatCount > 0) {
+                badge.textContent = unreadChatCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function appendChatMessage(sender, text, isMe = false) {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${isMe ? 'me' : 'other'}`;
+            bubble.innerHTML = `<div class="text-[9px] opacity-80 mb-0.5">${sender}</div><div>${text}</div>`;
+            box.appendChild(bubble);
+            box.scrollTop = box.scrollHeight;
+            if (!chatOpen && !isMe) {
+                unreadChatCount++;
+                updateChatBadge();
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            sendQuickChat(text);
+        }
+
+        function sendQuickChat(text) {
+            const myName = state.players[0]?.name || 'أنت';
+            appendChatMessage(myName, text, true);
+            SocketBridge.emit('chat_message', { sender: myName, text });
+            playSound('click');
+            if (state.mode === 'bot') {
+                setTimeout(() => botReactChat('reply'), 650);
+            }
+        }
+
+        function botReactChat(eventType, extra = '') {
+            if (state.mode !== 'bot') return;
+            const lines = {
+                player_bought: [`ألف مبروك على ${extra}! بس هكسبك بردو 😉`, `اختيار حلو في ${extra} يا باشا!`, `يا سيدي على الاستثمارات! 🔥`],
+                player_built: ['كده الإيجار بقى نار! ربنا يستر 😂', 'بنيت بيت كمان؟ ناوي تفلسني ولا إيه!'],
+                doubles: ['دوبل! حظك ماشي معاك النهارده 🎲🔥'],
+                player_paid_rent: ['هات الفلوس يا بطل، الإيجار ما بيهزرش 😎', 'نورت أملاكي! تعال كل يوم 💸'],
+                bot_paid_rent: ['يا ساتر! ده أنا كنت لسه هحوشهم 😭', 'هدفعلك بس المرة الجاية هاخدهم منك!'],
+                reply: ['على راسي يا بطل! اللعب معاك ممتع 😄', 'مركز في الجيم بس، خلي بالك من مدن السياحة!', 'الزهر معايا النهارده يا باشا 🎲']
+            };
+            const pool = lines[eventType] || lines.reply;
+            const msg = pool[Math.floor(Math.random() * pool.length)];
+            appendChatMessage('البوت الذكي', msg, false);
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+        }
+
+        function openTauntsModal() {
+            document.getElementById('taunts-modal').classList.remove('hidden');
+            document.getElementById('taunts-modal').classList.add('flex');
+        }
+
+        function sendTaunt(emoji) {
+            closeModal('taunts-modal');
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.textContent = emoji;
+            el.style.left = `${35 + Math.random() * 30}vw`;
+            el.style.bottom = '18vh';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+            playSound('click');
+            SocketBridge.emit('taunt', { emoji });
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function showInfoBanner(msg, type = 'info', icon = '🔔') {
+            const banner = document.getElementById('turn-banner');
+            if (banner) banner.textContent = msg;
+            pushNotification(msg, type, icon);
+        }
+
+        function pushNotification(msg, type = 'info', icon = '🔔') {
+            const container = document.getElementById('live-notifications');
+            if (!container) return;
+            const colors = {
+                info: 'border-amber-400/70',
+                success: 'border-emerald-400',
+                danger: 'border-red-400',
+                warning: 'border-yellow-400',
+                dice: 'border-cyan-400'
+            };
+            const toast = document.createElement('div');
+            toast.className = `notif-toast ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+            container.prepend(toast);
+            while (container.children.length > 1) container.lastChild.remove();
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 220);
+            }, 1900);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
